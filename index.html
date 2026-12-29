@@ -193,6 +193,19 @@ button:focus-visible{outline:2px solid #f0d18a;outline-offset:3px}
 
 .item-popup-art{height:130px;display:grid;place-items:center;margin:-5px 0 8px;border-radius:13px;background:radial-gradient(ellipse,#d8bb7840,transparent 70%)}.item-popup-art svg{width:125px;height:125px;filter:drop-shadow(0 8px 8px #0009)}
 .reward-icon{width:100%;height:100%;display:grid;place-items:center}.reward-icon svg{width:150px;height:150px;max-width:90%;max-height:90%;filter:drop-shadow(0 9px 10px #000b)}
+
+/* Výprava: skutečně spuštěná scéna a viditelné volby cest pod obrazem */
+.route-panel{position:relative;z-index:10;margin:12px 0 16px;padding:13px;border:1px solid #61776e;border-radius:16px;background:linear-gradient(145deg,#1d302f,#101b20);box-shadow:0 10px 24px #0005}
+.route-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font:700 11px Georgia,serif;letter-spacing:1.2px;color:#ead19a}
+.route-heading small{font:11px system-ui;letter-spacing:0;color:#aab8ad}
+.route-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.route-card{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:9px 10px;text-align:left;color:#f2eee5;background:linear-gradient(110deg,#34483f,#1b2b2c);border:1px solid #8e9b7b66;border-radius:12px;touch-action:manipulation}
+.route-card:active,.route-action:active{transform:scale(.985);background:#526044}
+.route-symbol{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:10px;background:#0d1919;border:1px solid #bba06a88;font-size:23px}
+.route-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.route-copy b{font:600 14px Georgia,serif;color:#f1dfb8}.route-copy small{font-size:10px;line-height:1.3;color:#b5c1b6}
+.route-enter{font-size:10px;color:#d7bd81;white-space:nowrap}
+.route-action{display:block;width:100%;margin-top:9px;padding:12px;border-radius:11px;border:1px solid #b88e50;background:linear-gradient(120deg,#654b2c,#392d20);color:#ffe8b3;font-weight:650;text-align:center;touch-action:manipulation}
+@media(min-width:520px){.route-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><div class="app">
 <header class="top"><div><div class="brand">EVERWORLD</div><div class="sub">KAPITOLA I · GRAFICKÁ VERZE</div></div><div class="stats"><span class="pill">🪙 <b id="gold">120</b></span><span class="pill">❤️ <b id="hp">100</b></span><span class="pill">⭐ Úr. <b id="level">1</b></span></div></header>
 <section id="view"></section></div>
@@ -347,8 +360,7 @@ function enterRegion(id){
 
 function world(v){
  const r=rooms[s.room], exits=r.exits||[], coords=exits.length>=3?[{x:50,y:42},{x:38,y:42},{x:62,y:42}]:exits.length===2?[{x:38,y:42},{x:62,y:42}]:[{x:50,y:42}];
- const exitHtml=exits.map((id,i)=>{const p=coords[i%3];return '<button class="map-hotspot exit" style="left:'+p.x+'%;top:'+p.y+'%" onclick="move(&quot;'+id+'&quot;)"><span class="hot-icon">➜</span><span><span class="hot-name">'+rooms[id].name+'</span><span class="hot-sub">Vstoupit</span></span></button>'}).join('');
- let o=null;
+ const exitHtml=''; let o=null;
  if(s.room==='old_hall'&&!s.flags.chest)o={x:22,y:66,i:'🧰',n:'Starodávná truhla',a:'chest()'};
  if(s.room==='sealed_chamber'&&!s.flags.secret)o={x:77,y:66,i:'🔷',n:'Runový kámen',a:'secret()'};
  if(s.room==='forgotten_vault'&&!s.flags.vaultLoot)o={x:51,y:57,i:'💎',n:'Zapomenutý poklad',a:'loot()'};
@@ -359,9 +371,7 @@ function world(v){
  if(s.room==='rat_den'&&!s.flags.rat)o={x:22,y:65,i:'🐀',n:'Pohyb ve stínu',a:"encounter('rat')"};
  if(s.room==='crypt'&&!s.flags.ghost)o={x:78,y:65,i:'👻',n:'Bludný duch',a:"encounter('ghost')"};
  const hit={old_hall:[50,65],forgotten_vault:[50,65],sealed_chamber:[50,50],fungal_grotto:[75,67],armory:[50,58],altar:[50,55],guardian_lair:[50,48],rat_den:[50,64],crypt:[50,69]};if(o&&hit[s.room]){o.x=hit[s.room][0];o.y=hit[s.room][1]}
- const hiddenHtml=(s.room==='crossroads'&&!s.flags.hiddenCrossroads)?'<button class="map-hotspot object" style="left:80%;top:57%;opacity:.78" onclick="searchHidden()"><span class="hot-icon">🔎</span><span><span class="hot-name">Podezřelá spára</span><span class="hot-sub">Prozkoumat zeď</span></span></button>':(s.room==='deep_tunnel'&&!s.flags.hiddenTunnel)?'<button class="map-hotspot object" style="left:23%;top:70%;opacity:.72" onclick="searchHidden()"><span class="hot-icon">🪨</span><span><span class="hot-name">Uvolněný kámen</span><span class="hot-sub">Prověřit</span></span></button>':'';
- const objectHtml=o?'<button class="map-hotspot object" style="left:'+o.x+'%;top:'+o.y+'%" onclick="'+o.a+'"><span class="hot-icon">'+o.i+'</span><span><span class="hot-name">'+o.n+'</span><span class="hot-sub">Prozkoumat</span></span></button>':'';
- const seen=s.visited.map(id=>'<span class="roomtag '+(id===s.room?'current':'')+'">'+rooms[id].name+'</span>').join('');
+ const hiddenHtml=''; const objectHtml=''; const seen=s.visited.map(id=>'<span class="roomtag '+(id===s.room?'current':'')+'">'+rooms[id].name+'</span>').join('');
  const svg='<svg viewBox="0 0 1000 700" role="img" aria-label="Ilustrované fantasy podzemí" xmlns="http://www.w3.org/2000/svg"><defs>'+
  '<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#65736a"/><stop offset="1" stop-color="#293b3b"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#777263"/><stop offset="1" stop-color="#303b39"/></linearGradient><linearGradient id="dark" x2="0" y2="1"><stop stop-color="#07151b"/><stop offset="1" stop-color="#142d32"/></linearGradient><radialGradient id="fire"><stop stop-color="#ffe2a0"/><stop offset=".25" stop-color="#ffad3d"/><stop offset="1" stop-color="#ff8c20" stop-opacity="0"/></radialGradient><pattern id="tiles" width="100" height="70" patternUnits="userSpaceOnUse"><path d="M0 0L50 35L100 0M-50 35L0 70L50 35L100 70L150 35" fill="none" stroke="#1b2928" stroke-width="4" opacity=".55"/></pattern></defs>'+
  '<rect width="1000" height="700" fill="#101d22"/><path d="M0 0H1000V245L820 350H180L0 245Z" fill="#18292c"/><path d="M80 0H920L790 255H210Z" fill="url(#wall)" stroke="#172426" stroke-width="18"/>'+
@@ -394,7 +404,9 @@ function world(v){
  armory:'<g fill="#59675f" stroke="#202d2a" stroke-width="10"><path d="M120 390H280V440H120Z"/><path d="M720 390H880V440H720Z"/><path d="M150 440V570H250V440ZM750 440V570H850V440Z"/></g><g stroke="#b4b8a0" stroke-width="12" fill="none"><path d="M180 355L220 260L260 355M760 355L800 260L840 355"/><path d="M220 260V410M800 260V410"/></g><g fill="#9eb0a4"><path d="M480 500L500 420L520 500Z"/><path d="M455 505H545V520H455Z"/></g>',
  }[s.room]||'';
  const tint=s.room==='crypt'||s.room==='forgotten_vault'?'hue-rotate(25deg) saturate(.8)':s.room==='fungal_grotto'?'hue-rotate(65deg) saturate(1.25)':s.room==='guardian_lair'?'hue-rotate(190deg) brightness(.75)':'';
- v.innerHTML='<div class=\"game-scene dungeon-3d\"><canvas class=\"dungeon-canvas\" id=\"dungeon3d\" aria-label=\"Trojrozměrná scéna podzemí\"></canvas>'+svg+exitHtml+objectHtml+hiddenHtml+'</div><div class="map-legend"><span><i class="legend-dot" style="background:#9fc6bb"></i> Průchod</span><span><i class="legend-dot"></i> Předmět / tajemství</span></div><p class="scene-description">'+r.desc+'</p><div class="roomlist">'+seen+'</div><div class="map-footer">'+(s.history.length?'<button class="ghost" onclick="back()">↩️ Vrátit se zpět</button>':'')+'<button class="ghost" onclick="show(\'journal\')">📜 Deník</button></div></div><div class="card"><h3>POSLEDNÍ UDÁLOSTI</h3>'+s.log.slice(0,3).map(x=>'<div class="small" style="padding:5px 0">• '+x+'</div>').join('')+'</div>';
+ const hiddenAction=s.room==='crossroads'&&!s.flags.hiddenCrossroads?'<button class="route-action" onclick="searchHidden()">Prozkoumat podezřelou spáru ve zdi</button>':s.room==='deep_tunnel'&&!s.flags.hiddenTunnel?'<button class="route-action" onclick="searchHidden()">Prověřit uvolněný kámen</button>':'';
+ const routeHtml='<section class="route-panel"><div class="route-heading"><span>CESTY Z TÉTO MÍSTNOSTI</span><small>Vyber místo, kam chceš pokračovat</small></div><div class="route-grid">'+exits.map(id=>'<button class="route-card" onclick="move(&quot;'+id+'&quot;)"><span class="route-symbol">'+(rooms[id].art||'◇')+'</span><span class="route-copy"><b>'+rooms[id].name+'</b><small>'+rooms[id].desc+'</small></span><span class="route-enter">Vstoupit</span></button>').join('')+'</div>'+(o?'<button class="route-action" onclick="'+o.a+'">'+o.i+'  Prozkoumat: '+o.n+'</button>':'')+hiddenAction+'</section>';
+ v.innerHTML='<div class=\"game-scene dungeon-3d\"><canvas class=\"dungeon-canvas\" id=\"dungeon3d\" aria-label=\"Trojrozměrná scéna podzemí\"></canvas>'+svg+exitHtml+objectHtml+hiddenHtml+'</div><div class="map-legend"><span><i class="legend-dot" style="background:#9fc6bb"></i> Průchod</span><span><i class="legend-dot"></i> Předmět / tajemství</span></div><p class="scene-description">'+r.desc+'</p><div class="roomlist">'+seen+'</div><div class="map-footer">'+(s.history.length?'<button class="ghost" onclick="back()">↩️ Vrátit se zpět</button>':'')+'<button class="ghost" onclick="show(\'journal\')">📜 Deník</button></div></div><div class="card"><h3>POSLEDNÍ UDÁLOSTI</h3>'+s.log.slice(0,3).map(x=>'<div class="small" style="padding:5px 0">• '+x+'</div>').join('')+'</div>'+routeHtml;requestAnimationFrame(()=>drawDungeon3D());
 }
 
 
