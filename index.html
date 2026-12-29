@@ -164,7 +164,7 @@ function world(v){
 function drawDungeon3D(){
  const host=document.querySelector('.game-scene');if(!host)return;
  if(!window.THREE){host.classList.add('webgl-fallback');return;}
- host.classList.remove('webgl-fallback');const T=window.THREE,old=window.__ew3d;
+ host.classList.add('webgl-fallback');const T=window.THREE,old=window.__ew3d;
  let canvas=document.getElementById('dungeon3d');
  if(!canvas){canvas=document.createElement('canvas');canvas.id='dungeon3d';canvas.className='dungeon-canvas';host.prepend(canvas)}
  if(old&&old.renderer){old.renderer.setAnimationLoop(null);old.renderer.dispose()}
@@ -273,7 +273,7 @@ function drawDungeon3D(){
  window.addEventListener('resize',resize);
  const state={renderer,scene,camera,flameLights,dustCloud,resize,room};
  window.__ew3d=state;
- renderer.setAnimationLoop((time)=>{const t=time*.001;flameLights.forEach(o=>{o.light.intensity=4.8+Math.sin(t*7+o.base)*.65;o.flame.scale.set(1,.85+Math.sin(t*9+o.base)*.12,1)});dustCloud.rotation.y=t*.012;renderer.render(scene,camera)});
+ const fallback=(err)=>{console.warn('Everworld WebGL render failed; showing illustrated fallback.',err);try{renderer.setAnimationLoop(null);renderer.dispose()}catch(e){}canvas.style.display='none';host.classList.add('webgl-fallback')};try{renderer.render(scene,camera);canvas.style.display='block';host.classList.remove('webgl-fallback')}catch(err){fallback(err);return}renderer.setAnimationLoop((time)=>{try{const t=time*.001;flameLights.forEach(o=>{o.light.intensity=4.8+Math.sin(t*7+o.base)*.65;o.flame.scale.set(1,.85+Math.sin(t*9+o.base)*.12,1)});dustCloud.rotation.y=t*.012;renderer.render(scene,camera)}catch(err){fallback(err)}});
 }
 
 function move(id){if(!rooms[id])return;if(!rooms[s.room])s.room='entrance';s.history.push(s.room);s.room=id;if(!s.visited.includes(id)){s.visited.push(id);s.xp+=5;log('Objevil jsi lokaci: '+rooms[id].name+'. Získáváš 5 zkušeností.');levelUp()}else log('Vrátil ses do lokace: '+rooms[id].name+'.');save();show('world')}function back(){if(s.history.length)s.room=s.history.pop();log('Vrátil ses do předchozí oblasti.');show('world')}
