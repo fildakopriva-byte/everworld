@@ -1,27 +1,22 @@
 # EVERWORLD
 
-**Everworld** je rozpracovaná fantasy RPG hra pro jednoho hráče. Cílem je vytvořit rozsáhlý svět k prozkoumávání, který lze hrát bez připojení k internetu, bez reklam a bez čekacích limitů.
+Fantasy RPG pro jednoho hráče. Cílem je vytvořit rozsáhlý svět k prozkoumávání, který půjde hrát offline, bez reklam a bez čekacích limitů.
 
-## Aktuální stav
+## Aktuální hratelná ukázka – prototyp 0.2
 
-V repozitáři se připravuje první hratelný prototyp zaměřený na průzkum Starého podzemí. Nejde zatím o hotovou hru ani o nativní aplikaci pro iPhone. Současná ukázka používá HTML, CSS a JavaScript a jednoduchou ilustrační grafiku.
+- [Spustit hru (index.html)](./index.html)
+- [Zdrojový HTML prototyp](./everworld_prototype.html)
 
-Plánované prvky:
-- průzkum světa a větvených lokací klepnutím,
-- návrat do dříve navštívených míst a zaznamenávání objevených oblastí,
-- automatické souboje s možností pokusit se nebezpečí obejít,
-- postava, vlastnosti, zkušenosti a úrovně,
-- inventář, vybavení, suroviny, rozebírání a vylepšování předmětů,
-- dlouhodobý vývoj bez povinného čekání a energetických omezení.
+První kapitola se odehrává ve Starém podzemí. Obsahuje větvené cesty, návraty, objevování místností, krysu, ducha, truhly, suroviny, lektvary, vybavení, rozebírání a vylepšování meče. Nově přibyly další průzkumné místnosti, sběr hub, zbrojnice, oltář a závěrečný souboj s kamenným strážcem.
 
-## Spuštění prototypu
+## Spuštění
 
-Po přidání souboru `everworld_prototype.html` jej lze otevřít v moderním webovém prohlížeči. Na iPhonu je vhodné otevřít soubor v Safari.
+Otevři `index.html` v moderním prohlížeči. Hra je samostatný HTML soubor s JavaScriptem a CSS; nevyžaduje server ani připojení k internetu po stažení.
 
-Postup hry se v prototypu ukládá do místního úložiště prohlížeče (localStorage). Uložení je tedy vázané na konkrétní prohlížeč a zařízení; vymazání jeho dat může postup odstranit. Prototyp zatím nemá synchronizaci ani automatické zálohování.
+## Ukládání
 
-## Směr vývoje
+Postup se ukládá do místního úložiště prohlížeče (localStorage) na konkrétním zařízení. V deníku lze nově stáhnout záložní soubor `everworld-save.json` a později ho znovu načíst. Doporučujeme zálohu občas uložit mimo telefon.
 
-První etapou je ověřit herní smyčku průzkumu, návratu, objevování, soubojů, kořisti a vylepšování vybavení. Následně se bude rozšiřovat obsah a připravovat kvalitnější grafické a technické zpracování.
+## Stav projektu
 
-Projekt je ve vývoji.
+Jde o raný prototyp, nikoli hotovou nativní iPhone aplikaci nebo finální 3D hru. Grafika je zatím ilustrační. Dalším cílem je vyladit hratelnost a postupně nahradit provizorní grafiku kvalitním fantasy prostředím.
