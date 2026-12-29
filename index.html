@@ -90,10 +90,24 @@ button.ghost{background:linear-gradient(180deg,#20323d,#172630)}
 .reward-legendary .reward-art{border-color:#f0b94f;box-shadow:inset 0 0 48px #b66b1855}
 .reward-common .reward-rarity{color:#c3cbc6}.reward-uncommon .reward-rarity{color:#80d7a7}.reward-rare .reward-rarity{color:#7ecaff}.reward-epic .reward-rarity{color:#d3a1ff}.reward-legendary .reward-rarity{color:#ffd06f}
 .hero-portrait{width:88px;height:104px;flex:none;border-radius:15px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#9a8152,#253a43 70%);border:1px solid #d3b87988;box-shadow:0 7px 18px #0007,inset 0 0 22px #0006}.hero-portrait svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px #0008)}
+
+.realm-intro{padding:18px;border:1px solid #806c48;border-radius:16px;background:linear-gradient(135deg,#293b3a,#17242a 70%);box-shadow:0 12px 30px #0006;margin:10px 0 14px}
+.realm-intro h2{font:26px Georgia;color:#e5c98d;margin:0 0 5px}.realm-intro p{margin:0;color:#c0c9bd;font:13px/1.5 Georgia}
+.realm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.region-card{position:relative;overflow:hidden;min-height:174px;text-align:left;padding:0;border:1px solid #65746a;border-radius:14px;background:#172329;color:#f5eddb;box-shadow:0 8px 18px #0007}
+.region-art{height:112px;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--sky),#182c2d 78%);isolation:isolate}
+.region-art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#fff5,transparent 52%),linear-gradient(180deg,transparent 40%,#071013aa)}
+.region-art:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-35px;height:95px;background:var(--land);border-radius:50% 50% 0 0;box-shadow:0 -16px 0 -7px var(--land2),0 -32px 0 -18px #172a27}
+.region-art .landmark{position:absolute;z-index:1;left:50%;bottom:22px;transform:translateX(-50%);font-size:58px;filter:drop-shadow(0 6px 5px #0009)}
+.region-meta{padding:9px 10px 11px}.region-meta b{display:block;font:16px Georgia;color:#e8cc92}.region-meta span{display:block;color:#aebbb2;font-size:10px;margin-top:3px;letter-spacing:.5px}
+.region-card:active{transform:scale(.985)}.realm-progress{display:flex;justify-content:space-between;color:#b9c3b9;font-size:11px;margin:12px 2px 6px}
+.realm-progress i{display:block;height:5px;background:#0d1519;border-radius:8px;overflow:hidden;margin-top:5px}.realm-progress i:after{content:"";display:block;width:var(--progress);height:100%;background:#c9a35e}
+.region-back{margin:10px 0;width:100%}
+@media(min-width:560px){.realm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.region-art{height:135px}}
 </style></head><body><div class="app">
 <header class="top"><div><div class="brand">EVERWORLD</div><div class="sub">KAPITOLA I · GRAFICKÁ VERZE</div></div><div class="stats"><span class="pill">🪙 <b id="gold">120</b></span><span class="pill">❤️ <b id="hp">100</b></span><span class="pill">⭐ Úr. <b id="level">1</b></span></div></header>
 <section id="view"></section><div class="foot">Prototyp hry · Postup se ukládá v tomto prohlížeči</div></div>
-<nav class="nav"><button onclick="show('world')">🗺️ Svět</button><button onclick="show('character')">🛡️ Postava</button><button onclick="show('inventory')">🎒 Inventář</button><button onclick="show('journal')">📜 Deník</button></nav><div id="modalroot"></div>
+<nav class="nav"><button onclick="show('realm')">🗺️ Království</button><button onclick="show('world')">⚔️ Výprava</button><button onclick="show('character')">🛡️ Postava</button><button onclick="show('inventory')">🎒 Inventář</button><button onclick="show('journal')">📜 Deník</button></nav><div id="modalroot"></div>
 <script src="three.min.js"></script>
 <script>
 const initial={gold:120,hp:100,maxHp:100,level:1,xp:0,room:'entrance',visited:['entrance'],history:[],items:[{id:1,name:'Rezavý meč',icon:'⚔️',type:'weapon',rarity:'common',qty:1,attack:8,desc:'Starý, ale stále použitelný meč.'},{id:2,name:'Železná ruda',icon:'🪨',type:'material',rarity:'common',qty:4},{id:3,name:'Lektvar zdraví',icon:'🧪',type:'potion',rarity:'uncommon',qty:2}],log:['Došel jsi ke vstupu do Starého podzemí.'],flags:{rat:false,ghost:false,chest:false,secret:false,vaultLoot:false,fungus:false,armory:false,altar:false,guardian:false},equipped:1,stats:{strength:5,agility:4,defense:3,intelligence:2,charisma:2}};
@@ -107,8 +121,26 @@ if(!Array.isArray(s.history))s.history=[];
 if(!Array.isArray(s.items))s.items=structuredClone(initial.items);
 if(!Array.isArray(s.log))s.log=structuredClone(initial.log);
 if(!s.stats)s.stats=structuredClone(initial.stats);
-function save(){localStorage.setItem('everworldSave',JSON.stringify(s));updateHeader()}function updateHeader(){['gold','hp','level'].forEach(k=>document.getElementById(k).textContent=s[k])}function log(t){s.log.unshift(t);s.log=s.log.slice(0,25);save()}function item(n){return s.items.find(x=>x.name===n)}function addItem(x){let old=item(x.name);if(old&&old.type==='material')old.qty+=x.qty||1;else s.items.push({...x,id:Date.now()+Math.random(),qty:x.qty||1});save()}function show(t){let v=document.getElementById('view');if(t==='world')world(v);if(t==='character')character(v);if(t==='inventory')inventory(v);if(t==='journal')journal(v);window.currentTab=t}
-function world(v){
+function save(){localStorage.setItem('everworldSave',JSON.stringify(s));updateHeader()}function updateHeader(){['gold','hp','level'].forEach(k=>document.getElementById(k).textContent=s[k])}function log(t){s.log.unshift(t);s.log=s.log.slice(0,25);save()}function item(n){return s.items.find(x=>x.name===n)}function addItem(x){let old=item(x.name);if(old&&old.type==='material')old.qty+=x.qty||1;else s.items.push({...x,id:Date.now()+Math.random(),qty:x.qty||1});save()}function show(t){let v=document.getElementById('view');if(t==='world')world(v);if(t==='realm')realmMap(v);if(t==='character')character(v);if(t==='inventory')inventory(v);if(t==='journal')journal(v);window.currentTab=t}
+
+function realmMap(v){
+ const regions=[
+ {id:'crossroads',name:'Obchodní město',type:'MĚSTO · BEZPEČNÁ ZÓNA',icon:'🏰',sky:'#8a7959',land:'#4d4937',land2:'#706347'},
+ {id:'fungal_grotto',name:'Zelený les',type:'DIVOKÁ PŘÍRODA',icon:'🌲',sky:'#416c55',land:'#244a36',land2:'#3c6845'},
+ {id:'entrance',name:'Staré podzemí',type:'PODZEMNÍ KOMPLEX',icon:'🕳️',sky:'#53616a',land:'#303a3c',land2:'#46504d'},
+ {id:'armory',name:'Kamenné hory',type:'HORY · NEBEZPEČÍ',icon:'⛰️',sky:'#71808b',land:'#46515a',land2:'#68737a'},
+ {id:'old_hall',name:'Zapomenutý hrad',type:'RUINY · NEBEZPEČÍ',icon:'🏯',sky:'#6c5960',land:'#45353b',land2:'#65464a'},
+ {id:'crypt',name:'Temná bažina',type:'BAŽINY · ZÁHADY',icon:'🌘',sky:'#4c6462',land:'#263d39',land2:'#3b5950'}
+ ];
+ const pct=Math.round(s.visited.length/Object.keys(rooms).length*100);
+ v.innerHTML='<div class="realm-intro"><div class="scene-kicker">PRVNÍ KRÁLOVSTVÍ · HRANIČNÍ KRAJ</div><h2>Koruna padlých</h2><p>Za obchodními hradbami se rozprostírá kraj, který kdysi patřil starému králi. Vyber si, kam se vydáš. Každá oblast skrývá vlastní cesty, nálezy a nebezpečí.</p></div><div class="realm-progress"><span>Prozkoumáno podzemí</span><b>'+s.visited.length+' / '+Object.keys(rooms).length+'</b></div><div class="realm-progress"><i style="--progress:'+pct+'%"></i></div><div class="realm-grid">'+regions.map(r=>'<button class="region-card" onclick="enterRegion(\''+r.id+'\')"><div class="region-art" style="--sky:'+r.sky+';--land:'+r.land+';--land2:'+r.land2+'"><span class="landmark">'+r.icon+'</span></div><div class="region-meta"><b>'+r.name+'</b><span>'+r.type+'</span></div></button>').join('')+'</div><button class="ghost region-back" onclick="show(\'world\')">Pokračovat v aktuální výpravě</button>';
+}
+function enterRegion(id){
+ const start=id==='crossroads'?'crossroads':id==='fungal_grotto'?'fungal_grotto':id==='entrance'?'entrance':id==='armory'?'armory':id==='old_hall'?'old_hall':'crypt';
+ if(start!==s.room){s.history.push(s.room);s.room=start;if(!s.visited.includes(start)){s.visited.push(start);s.xp+=5;log('Objevil jsi oblast: '+rooms[start].name+'. Získáváš 5 zkušeností.');levelUp()}else log('Vydal ses do oblasti: '+rooms[start].name+'.');save()}
+ show('world');
+}
+\nfunction world(v){
  const r=rooms[s.room], exits=r.exits||[], coords=exits.length>=3?[{x:50,y:42},{x:38,y:42},{x:62,y:42}]:exits.length===2?[{x:38,y:42},{x:62,y:42}]:[{x:50,y:42}];
  const exitHtml=exits.map((id,i)=>{const p=coords[i%3];return '<button class="map-hotspot exit" style="left:'+p.x+'%;top:'+p.y+'%" onclick="move(&quot;'+id+'&quot;)"><span class="hot-icon">➜</span><span><span class="hot-name">'+rooms[id].name+'</span><span class="hot-sub">Vstoupit</span></span></button>'}).join('');
  let o=null;
