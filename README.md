@@ -2,12 +2,12 @@
 
 Fantasy RPG pro jednoho hráče. Cílem je vytvořit rozsáhlý svět k prozkoumávání, který půjde hrát offline, bez reklam a bez čekacích limitů.
 
-## Aktuální hratelná ukázka – prototyp 0.2
+## Aktuální hratelná ukázka – prototyp 0.3
 
 - [Spustit hru (index.html)](./index.html)
 - [Zdrojový HTML prototyp](./everworld_prototype.html)
 
-První kapitola se odehrává ve Starém podzemí. Obsahuje větvené cesty, návraty, objevování místností, krysu, ducha, truhly, suroviny, lektvary, vybavení, rozebírání a vylepšování meče. Nově přibyly další průzkumné místnosti, sběr hub, zbrojnice, oltář a závěrečný souboj s kamenným strážcem.
+První kapitola se odehrává ve Starém podzemí. Nově obsahuje ilustrovanou izometrickou scénu s klepacími průchody a interaktivními místy. Na scéně lze vstupovat do dalších místností, vracet se, prohledávat truhly, runy, houby, zbrojnici a oltář a bojovat s obyvateli podzemí i kamenným strážcem. Hra si zachovává inventář, vybavení, suroviny, souboje, zkušenosti a lokální ukládání.
 
 ## Spuštění
 
