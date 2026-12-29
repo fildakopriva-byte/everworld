@@ -206,6 +206,13 @@ button:focus-visible{outline:2px solid #f0d18a;outline-offset:3px}
 .route-enter{font-size:10px;color:#d7bd81;white-space:nowrap}
 .route-action{display:block;width:100%;margin-top:9px;padding:12px;border-radius:11px;border:1px solid #b88e50;background:linear-gradient(120deg,#654b2c,#392d20);color:#ffe8b3;font-weight:650;text-align:center;touch-action:manipulation}
 @media(min-width:520px){.route-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Oprava dotykového ovládání – mapa a navigace mají přednost před ilustrací */
+.region-card{position:relative;z-index:4;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.region-card *{pointer-events:none}
+.region-card:before,.region-card:after,.region-art:before,.region-art:after{pointer-events:none}
+.nav button{position:relative;z-index:60;pointer-events:auto;touch-action:manipulation}
+.route-card,.route-action,.map-footer button{pointer-events:auto;touch-action:manipulation}
 </style></head><body><div class="app">
 <header class="top"><div><div class="brand">EVERWORLD</div><div class="sub">KAPITOLA I · GRAFICKÁ VERZE</div></div><div class="stats"><span class="pill">🪙 <b id="gold">120</b></span><span class="pill">❤️ <b id="hp">100</b></span><span class="pill">⭐ Úr. <b id="level">1</b></span></div></header>
 <section id="view"></section></div>
@@ -350,7 +357,7 @@ function realmMap(v){
  {id:'crypt',name:'Temná bažina',type:'BAŽINY · ZÁHADY',icon:'🌘',sky:'#4c6462',land:'#263d39',land2:'#3b5950'}
  ];
  const pct=Math.round(s.visited.length/Object.keys(rooms).length*100);
- v.innerHTML='<div class="realm-intro"><div class="scene-kicker">PRVNÍ KRÁLOVSTVÍ · HRANIČNÍ KRAJ</div><h2>Koruna padlých</h2><p>Za obchodními hradbami se rozprostírá kraj, který kdysi patřil starému králi. Vyber si, kam se vydáš. Každá oblast skrývá vlastní cesty, nálezy a nebezpečí.</p></div><div class="realm-progress"><span>Prozkoumáno podzemí</span><b>'+s.visited.length+' / '+Object.keys(rooms).length+'</b></div><div class="realm-progress"><i style="--progress:'+pct+'%"></i></div><div class="realm-grid">'+regions.map(r=>'<button class="region-card" onclick="enterRegion(\''+r.id+'\')"><div class="region-art">'+regionArt(r.id)+'</div><div class="region-meta"><b>'+r.name+'</b><span>'+r.type+'</span></div></button>').join('')+'</div><button class="ghost region-back" onclick="show(\'world\')">Pokračovat v aktuální výpravě</button>';
+ v.innerHTML='<div class="realm-intro"><div class="scene-kicker">PRVNÍ KRÁLOVSTVÍ · HRANIČNÍ KRAJ</div><h2>Koruna padlých</h2><p>Za obchodními hradbami se rozprostírá kraj, který kdysi patřil starému králi. Vyber si, kam se vydáš. Každá oblast skrývá vlastní cesty, nálezy a nebezpečí.</p></div><div class="realm-progress"><span>Prozkoumáno podzemí</span><b>'+s.visited.length+' / '+Object.keys(rooms).length+'</b></div><div class="realm-progress"><i style="--progress:'+pct+'%"></i></div><div class="realm-grid">'+regions.map(r=>'<button type="button" class="region-card" data-region="'+r.id+'"><div class="region-art">'+regionArt(r.id)+'</div><div class="region-meta"><b>'+r.name+'</b><span>'+r.type+'</span></div></button>').join('')+'</div><button class="ghost region-back" onclick="show(\'world\')">Pokračovat v aktuální výpravě</button>';
 }
 function enterRegion(id){
  const start=id==='crossroads'?'crossroads':id==='fungal_grotto'?'fungal_grotto':id==='entrance'?'entrance':id==='armory'?'armory':id==='old_hall'?'old_hall':'crypt';
@@ -411,6 +418,7 @@ function world(v){
 
 
 function drawDungeon3D(){
+ const room=s.room;
  const host=document.querySelector('.game-scene');if(!host)return;
  if(!window.THREE){host.classList.add('webgl-fallback');return;}
  host.classList.add('webgl-fallback');const T=window.THREE,old=window.__ew3d;
@@ -712,4 +720,16 @@ function rewardPopup(itemData,qty=1,detail='Předmět byl přidán do inventář
  const cards=list.map(x=>'<div class="reward-card reward-'+(rarityClass[x.rarity]||'common')+'"><div class="reward-art"><div class="reward-icon">'+itemIllustration(x)+'</div><div class="reward-count">×'+(x.qty||qty||1)+'</div></div><div class="reward-name">'+x.name+'</div><div class="reward-rarity">'+(rarityName[x.rarity]||'Obyčejná')+'</div></div>').join('');
  modal('<div class="reward-head">✦  ZÍSKANÝ PŘEDMĚT  ✦</div>'+cards+'<div class="reward-detail">'+detail+'</div><button class="primary" style="width:100%" onclick="closeModal()">Pokračovat</button>');
 }
+
+/* Stabilní veřejné vstupní body a delegace dotyků pro iOS Safari */
+Object.assign(window,{show,enterRegion,move,back,searchHidden,chest,secret,loot,encounter,fight,evade});
+document.addEventListener('click',function(ev){
+ const region=ev.target.closest&&ev.target.closest('[data-region]');
+ if(region){ev.preventDefault();ev.stopPropagation();enterRegion(region.dataset.region);return}
+ const tab=ev.target.closest&&ev.target.closest('.nav [data-tab]');
+ if(tab){ev.preventDefault();ev.stopPropagation();show(tab.dataset.tab);return}
+ const route=ev.target.closest&&ev.target.closest('[data-move]');
+ if(route){ev.preventDefault();ev.stopPropagation();move(route.dataset.move)}
+},true);
+show('realm');
 </script></body></html>
