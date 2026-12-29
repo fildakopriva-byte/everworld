@@ -65,7 +65,7 @@ button.ghost{background:linear-gradient(180deg,#20323d,#172630)}
 .game-scene{background:#080d10!important;overflow:hidden}
 .dungeon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 .game-scene:before,.game-scene:after{pointer-events:none}
-.map-hotspot{opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;padding:0!important;width:25%!important;height:30%!important;min-height:44px!important;font-size:0!important;z-index:8!important}
+.map-hotspot{opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;padding:0!important;width:16%!important;height:26%!important;min-height:44px!important;font-size:0!important;z-index:8!important}
 .map-hotspot *{opacity:0!important;color:transparent!important;font-size:0!important}
 .scene-heading,.map-legend,.scene-description,.roomlist,.adventure-strip{display:none!important}
 .map-footer{position:relative;z-index:9}
@@ -106,7 +106,7 @@ if(!Array.isArray(s.log))s.log=structuredClone(initial.log);
 if(!s.stats)s.stats=structuredClone(initial.stats);
 function save(){localStorage.setItem('everworldSave',JSON.stringify(s));updateHeader()}function updateHeader(){['gold','hp','level'].forEach(k=>document.getElementById(k).textContent=s[k])}function log(t){s.log.unshift(t);s.log=s.log.slice(0,25);save()}function item(n){return s.items.find(x=>x.name===n)}function addItem(x){let old=item(x.name);if(old&&old.type==='material')old.qty+=x.qty||1;else s.items.push({...x,id:Date.now()+Math.random(),qty:x.qty||1});save()}function show(t){let v=document.getElementById('view');if(t==='world')world(v);if(t==='character')character(v);if(t==='inventory')inventory(v);if(t==='journal')journal(v);window.currentTab=t}
 function world(v){
- const r=rooms[s.room], exits=r.exits||[], coords=[{x:50,y:18},{x:17,y:43},{x:83,y:43}];
+ const r=rooms[s.room], exits=r.exits||[], coords=exits.length>=3?[{x:50,y:42},{x:38,y:42},{x:62,y:42}]:exits.length===2?[{x:38,y:42},{x:62,y:42}]:[{x:50,y:42}];
  const exitHtml=exits.map((id,i)=>{const p=coords[i%3];return '<button class="map-hotspot exit" style="left:'+p.x+'%;top:'+p.y+'%" onclick="move(&quot;'+id+'&quot;)"><span class="hot-icon">➜</span><span><span class="hot-name">'+rooms[id].name+'</span><span class="hot-sub">Vstoupit</span></span></button>'}).join('');
  let o=null;
  if(s.room==='old_hall'&&!s.flags.chest)o={x:22,y:66,i:'🧰',n:'Starodávná truhla',a:'chest()'};
@@ -118,7 +118,8 @@ function world(v){
  if(s.room==='guardian_lair'&&!s.flags.guardian)o={x:51,y:55,i:'🗿',n:'Kamenný strážce',a:'guardianEncounter()'};
  if(s.room==='rat_den'&&!s.flags.rat)o={x:22,y:65,i:'🐀',n:'Pohyb ve stínu',a:"encounter('rat')"};
  if(s.room==='crypt'&&!s.flags.ghost)o={x:78,y:65,i:'👻',n:'Bludný duch',a:"encounter('ghost')"};
- const hiddenHtml=(s.room==='crossroads'&&!s.flags.hiddenCrossroads)?'<button class="map-hotspot object" style="left:79%;top:77%;opacity:.78" onclick="searchHidden()"><span class="hot-icon">🔎</span><span><span class="hot-name">Podezřelá spára</span><span class="hot-sub">Prozkoumat zeď</span></span></button>':(s.room==='deep_tunnel'&&!s.flags.hiddenTunnel)?'<button class="map-hotspot object" style="left:18%;top:78%;opacity:.72" onclick="searchHidden()"><span class="hot-icon">🪨</span><span><span class="hot-name">Uvolněný kámen</span><span class="hot-sub">Prověřit</span></span></button>':'';
+ const hit={old_hall:[50,65],forgotten_vault:[50,65],sealed_chamber:[50,50],fungal_grotto:[75,67],armory:[50,58],altar:[50,55],guardian_lair:[50,48],rat_den:[50,64],crypt:[50,69]};if(o&&hit[s.room]){o.x=hit[s.room][0];o.y=hit[s.room][1]}
+ const hiddenHtml=(s.room==='crossroads'&&!s.flags.hiddenCrossroads)?'<button class="map-hotspot object" style="left:80%;top:57%;opacity:.78" onclick="searchHidden()"><span class="hot-icon">🔎</span><span><span class="hot-name">Podezřelá spára</span><span class="hot-sub">Prozkoumat zeď</span></span></button>':(s.room==='deep_tunnel'&&!s.flags.hiddenTunnel)?'<button class="map-hotspot object" style="left:23%;top:70%;opacity:.72" onclick="searchHidden()"><span class="hot-icon">🪨</span><span><span class="hot-name">Uvolněný kámen</span><span class="hot-sub">Prověřit</span></span></button>':'';
  const objectHtml=o?'<button class="map-hotspot object" style="left:'+o.x+'%;top:'+o.y+'%" onclick="'+o.a+'"><span class="hot-icon">'+o.i+'</span><span><span class="hot-name">'+o.n+'</span><span class="hot-sub">Prozkoumat</span></span></button>':'';
  const seen=s.visited.map(id=>'<span class="roomtag '+(id===s.room?'current':'')+'">'+rooms[id].name+'</span>').join('');
  const svg='<svg viewBox="0 0 1000 700" role="img" aria-label="Ilustrované fantasy podzemí" xmlns="http://www.w3.org/2000/svg"><defs>'+
@@ -255,6 +256,9 @@ function drawDungeon3D(){
   // Entry chamber: worn stone benches and a broken statue.
   for(const x of [-3.8,3.8]){box(x,.55,-3,1.3,.8,.8,mats.wood);box(x,1.0,-3,1.4,.15,.9,mats.stone)}
  }
+ // Subtle, physical clues for optional secret interactions (no floating labels).
+ if(room==='crossroads'&&!s.flags.hiddenCrossroads){const loose=box(4.85,1.05,-1.25,.28,.78,.92,mat('#a59a7d'));loose.rotation.z=.08;const glint=sphere(4.52,1.22,-1.18,.075,mats.gold);const light=new T.PointLight('#e7c77d',.8,1.5);light.position.set(4.5,1.3,-1.1);scene.add(light)}
+ if(room==='deep_tunnel'&&!s.flags.hiddenTunnel){const loose=sphere(-3.65,.42,2.1,.48,mat('#8c826d'));loose.scale.set(1.35,.72,.95);sphere(-3.68,.56,1.62,.085,mats.gold)}
  // Room-specific atmosphere, emissive accents and shadows.
  const fill=new T.PointLight(room==='fungal_grotto'?'#65d99b':room==='crypt'?'#3e9aaf':room==='altar'?'#9874d8':'#d7c39a',room==='guardian_lair'?1.1:1.6,13);fill.position.set(0,3,-4);scene.add(fill);
  const resize=()=>{const w=host.clientWidth||600,h=host.clientHeight||420;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
