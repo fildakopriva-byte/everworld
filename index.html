@@ -140,7 +140,8 @@ function enterRegion(id){
  if(start!==s.room){s.history.push(s.room);s.room=start;if(!s.visited.includes(start)){s.visited.push(start);s.xp+=5;log('Objevil jsi oblast: '+rooms[start].name+'. Získáváš 5 zkušeností.');levelUp()}else log('Vydal ses do oblasti: '+rooms[start].name+'.');save()}
  show('world');
 }
-\nfunction world(v){
+
+function world(v){
  const r=rooms[s.room], exits=r.exits||[], coords=exits.length>=3?[{x:50,y:42},{x:38,y:42},{x:62,y:42}]:exits.length===2?[{x:38,y:42},{x:62,y:42}]:[{x:50,y:42}];
  const exitHtml=exits.map((id,i)=>{const p=coords[i%3];return '<button class="map-hotspot exit" style="left:'+p.x+'%;top:'+p.y+'%" onclick="move(&quot;'+id+'&quot;)"><span class="hot-icon">➜</span><span><span class="hot-name">'+rooms[id].name+'</span><span class="hot-sub">Vstoupit</span></span></button>'}).join('');
  let o=null;
