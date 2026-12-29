@@ -477,7 +477,7 @@ function drawDungeon3D(){
   }
  }
  const flameLights=[];
- for(const x of [-4.45,4.45]){box(x,2.65,-3.3,.16,.68,.16,mats.iron);const flame=sphere(x,3.12,-3.3,.2,mat('#ffb34e',.25,0,'#ff7b18'));const light=new T.PointLight('#ffad55',5.5,10,2);light.position.set(x,3.15,-3.25);scene.add(light);flameLights.push({flame,light,base:Math.random()*6})}
+ if(!outdoors)for(const x of [-4.45,4.45]){box(x,2.65,-3.3,.16,.68,.16,mats.iron);const flame=sphere(x,3.12,-3.3,.2,mat('#ffb34e',.25,0,'#ff7b18'));const light=new T.PointLight('#ffad55',5.5,10,2);light.position.set(x,3.15,-3.25);scene.add(light);flameLights.push({flame,light,base:Math.random()*6})}
  // Dust motes in the torch beams.
  const dustGeo=new T.BufferGeometry(),dust=new Float32Array(150*3);for(let i=0;i<150;i++){dust[i*3]=(Math.random()-.5)*10;dust[i*3+1]=Math.random()*4;dust[i*3+2]=-7+Math.random()*14}dustGeo.setAttribute('position',new T.BufferAttribute(dust,3));const dustCloud=new T.Points(dustGeo,new T.PointsMaterial({color:'#d9c99c',size:.025,transparent:true,opacity:.48}));scene.add(dustCloud);
  // Distinct, fully 3D set dressing for every chamber.
