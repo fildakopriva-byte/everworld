@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101923"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Everworld"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>Everworld – kapitola I</title>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101923"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Everworld"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg"><title>Everworld – kapitola I</title>
 <style>
 :root{--bg:#101923;--panel:#1b2935;--line:#3a4b59;--gold:#d8b36a;--muted:#aab8c2;--text:#f2eee5;--green:#8bc49b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#253746,#101923 65%);color:var(--text);font:15px system-ui;min-height:100vh}.app{max-width:760px;margin:auto;padding:14px 14px 90px}.top,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.top{padding:8px 2px 14px}.brand{font:23px Georgia;letter-spacing:3px;color:var(--gold)}.sub,.small{color:var(--muted);font-size:12px}.stats{display:flex;gap:6px;flex-wrap:wrap}.pill{background:#263744;border:1px solid var(--line);border-radius:20px;padding:6px 9px;font-size:12px}.card{background:linear-gradient(145deg,#21313e,#182530);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.scene{height:190px;border-radius:12px;display:grid;place-items:center;position:relative;background:linear-gradient(180deg,#263a46,#111a21);border:1px solid #53606a;font-size:76px}.caption{position:absolute;bottom:0;left:0;right:0;padding:24px 12px 10px;background:linear-gradient(transparent,#090f15dd);font:18px Georgia}h2{font:20px Georgia;margin:3px 0 10px}h3{font-size:13px;color:var(--gold);margin:14px 0 8px;letter-spacing:.5px}.muted{color:var(--muted)}.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}button{border:1px solid #526574;background:linear-gradient(#314655,#253744);color:var(--text);border-radius:11px;padding:12px 9px;font-weight:650;font-size:14px;min-height:44px}button.primary{border-color:#b28c4c;background:linear-gradient(#9b773e,#70552f)}button.ghost{background:#17242e}.nav{position:fixed;bottom:0;left:0;right:0;background:#111c26ee;border-top:1px solid var(--line);display:flex;justify-content:center;gap:5px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}.nav button{flex:1;max-width:145px;padding:9px 5px;font-size:12px}.roomlist{display:flex;gap:7px;overflow:auto;padding:4px 0}.roomtag{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:6px 10px;font-size:12px;color:var(--muted)}.roomtag.current{color:var(--gold);border-color:var(--gold)}.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff12}.ico{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#ffffff0b;font-size:24px}.iteminfo{flex:1}.notice{padding:10px;border-radius:10px;background:#d8b36a18;border:1px solid #d8b36a55;color:#f0d8a6;font-size:13px;margin:9px 0}.modalback{position:fixed;inset:0;background:#0009;display:grid;place-items:end center;z-index:10;padding:12px}.modal{width:min(100%,560px);background:#1b2935;border:1px solid var(--line);border-radius:18px;padding:17px;max-height:80vh;overflow:auto}.modal h2{color:var(--gold)}.foot{text-align:center;color:#82929d;font-size:11px;margin:18px}
 .progress{height:8px;background:#0d171f;border-radius:20px;overflow:hidden;margin:7px 0 12px}.progress i{display:block;height:100%;background:#c9a35e}.roomtag.current{background:#453923}@media(min-width:600px){.scene{height:240px}}
@@ -144,6 +144,36 @@ body{height:100%;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:
 @media(min-width:600px){.app{padding-left:18px;padding-right:18px}.game-scene{aspect-ratio:1.42/1}.region-art{height:160px}}
 @media(max-height:700px){.region-art{height:118px}.realm-intro{padding:12px 14px}.realm-intro p{font-size:12px}}
 @media(display-mode:standalone){body{background:#0b141b}.top{padding-top:5px}}
+
+/* Illustrated kingdom cards and native touch behavior */
+*{-webkit-tap-highlight-color:transparent}
+body{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+button{cursor:pointer;touch-action:manipulation;transition:filter .16s ease,transform .16s ease}
+button:focus-visible{outline:2px solid #f0d18a;outline-offset:3px}
+.top{align-items:center;border-bottom:1px solid #c9ad7130}
+.brand{display:flex;align-items:center;gap:8px;text-shadow:0 2px 12px #d5ad5b44}
+.brand:before{content:"";width:23px;height:23px;display:inline-block;border:1.5px solid #d8b36a;border-radius:7px;transform:rotate(45deg);box-shadow:inset 0 0 0 4px #d8b36a22,0 0 14px #d8b36a33}
+.realm-intro{position:relative;overflow:hidden;border:1px solid #b69a634d;background:radial-gradient(ellipse at 92% 10%,#a48a4a33,transparent 42%),linear-gradient(130deg,#354a48,#1b2b31 68%,#17222a)}
+.realm-intro:after{content:"I";position:absolute;right:13px;top:-25px;font:150px Georgia;color:#e3c88a0b;pointer-events:none}
+.realm-intro .scene-kicker{font-size:9px;letter-spacing:2px;color:#d4bd87}
+.realm-grid{grid-template-columns:1fr;gap:12px}
+.region-card{height:clamp(170px,24vh,215px);min-height:170px;border-radius:16px;border-color:#a68b5c77;box-shadow:0 10px 24px #0008,inset 0 1px #fff2}
+.region-art{height:100%;position:absolute;inset:0}
+.region-art svg{transition:transform .5s ease}
+.region-card:active .region-art svg{transform:scale(1.035)}
+.region-art:before{background:linear-gradient(180deg,#07101405 20%,#07101418 45%,#071014d9 100%),linear-gradient(90deg,#08101435,transparent 55%,#08101455)}
+.region-art:after{border:0;box-shadow:inset 0 0 45px #05090b99}
+.region-meta{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:34px 14px 13px;background:linear-gradient(0deg,#081116f2,#081116a8 72%,transparent);min-height:0}
+.region-meta b{font:20px Georgia;color:#f0d69d;text-shadow:0 2px 5px #000}
+.region-meta span{font-size:9px;letter-spacing:1.1px;color:#d1d1c0;margin-top:5px}
+.realm-progress{letter-spacing:.35px}
+.realm-progress i{height:6px;border:1px solid #b99a5c55}
+.region-back{border-radius:14px}
+.nav button{touch-action:manipulation}
+@media(min-width:700px){.realm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.region-card{height:205px}}
+@media(max-height:700px){.region-card{height:160px}.realm-intro{padding:12px 14px}}
+@media(display-mode:standalone){html,body{height:100%;height:100dvh}.app{padding-top:calc(env(safe-area-inset-top) + 7px)}}
+
 </style></head><body><div class="app">
 <header class="top"><div><div class="brand">EVERWORLD</div><div class="sub">KAPITOLA I · GRAFICKÁ VERZE</div></div><div class="stats"><span class="pill">🪙 <b id="gold">120</b></span><span class="pill">❤️ <b id="hp">100</b></span><span class="pill">⭐ Úr. <b id="level">1</b></span></div></header>
 <section id="view"></section></div>
