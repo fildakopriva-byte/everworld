@@ -63,6 +63,9 @@ button.ghost{background:linear-gradient(180deg,#20323d,#172630)}
 
 /* Full-screen 3D world: no arrows, floating labels or explanatory text over the scene. */
 .game-scene{background:#080d10!important;overflow:hidden}
+.game-scene>svg{display:none!important}
+.game-scene.webgl-fallback>svg{display:block!important}
+.dungeon-canvas{z-index:0}
 .dungeon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 .game-scene:before,.game-scene:after{pointer-events:none}
 .map-hotspot{opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;padding:0!important;width:16%!important;height:26%!important;min-height:44px!important;font-size:0!important;z-index:8!important}
@@ -160,11 +163,11 @@ function world(v){
 
 function drawDungeon3D(){
  const host=document.querySelector('.game-scene');if(!host||!window.THREE)return;
- const T=window.THREE,old=window.__ew3d;
+ host.classList.remove('webgl-fallback');const T=window.THREE,old=window.__ew3d;
  let canvas=document.getElementById('dungeon3d');
  if(!canvas){canvas=document.createElement('canvas');canvas.id='dungeon3d';canvas.className='dungeon-canvas';host.prepend(canvas)}
  if(old&&old.renderer){old.renderer.setAnimationLoop(null);old.renderer.dispose()}
- let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(err){host.style.background='radial-gradient(ellipse at 50% 30%,#52645b,#10191d 70%)';canvas.style.display='none';console.warn('WebGL is not available on this device',err);return}
+ let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(err){host.classList.add('webgl-fallback');host.style.background='radial-gradient(ellipse at 50% 30%,#52645b,#10191d 70%)';canvas.style.display='none';console.warn('WebGL is not available on this device',err);return}
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.setSize(host.clientWidth||600,host.clientHeight||420,false);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
