@@ -60,10 +60,37 @@ button.ghost{background:linear-gradient(180deg,#20323d,#172630)}
 .dungeon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .dungeon-3d:before{z-index:1;content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 28%,#02070bc9 100%);mix-blend-mode:multiply}
 .dungeon-3d:after{z-index:2}.dungeon-3d .map-hotspot{z-index:5}
+
+/* Full-screen 3D world: no arrows, floating labels or explanatory text over the scene. */
+.game-scene{background:#080d10!important;overflow:hidden}
+.dungeon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.game-scene:before,.game-scene:after{pointer-events:none}
+.map-hotspot{opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;padding:0!important;width:25%!important;height:30%!important;min-height:44px!important;font-size:0!important;z-index:8!important}
+.map-hotspot *{opacity:0!important;color:transparent!important;font-size:0!important}
+.scene-heading,.map-legend,.scene-description,.roomlist,.adventure-strip{display:none!important}
+.map-footer{position:relative;z-index:9}
+#modalroot{position:relative;z-index:100}
+.modalback{z-index:1000}
+.modal{max-width:390px;border-radius:22px;border:1px solid #bba06a;overflow:hidden}
+.reward-head{font:11px system-ui;letter-spacing:3px;text-align:center;color:#e8d39e;padding:5px 0 12px}
+.reward-art{height:170px;border-radius:17px;border:1px solid #ffffff30;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#e7c77b55,transparent 58%),linear-gradient(145deg,#33434a,#111b22);box-shadow:inset 0 0 45px #0008,0 8px 25px #0008;margin:8px 0 14px}
+.reward-art:before,.reward-art:after{content:"";position:absolute;border:1px solid #e8cb8855;border-radius:50%;width:145px;height:145px;transform:rotateX(65deg);box-shadow:0 0 25px #e8cb8822}
+.reward-art:after{width:105px;height:105px}
+.reward-icon{font-size:82px;filter:drop-shadow(0 10px 12px #000c) drop-shadow(0 0 18px #f4d28c88);z-index:1;transform:translateY(-3px)}
+.reward-count{position:absolute;right:13px;bottom:12px;background:#0b141ddd;border:1px solid #d6bd7a;border-radius:9px;padding:5px 10px;color:#ffe7ad;font-weight:800;z-index:2}
+.reward-name{text-align:center;font: bold 22px Georgia;color:#f7e8c6;margin:4px 0}
+.reward-rarity{text-align:center;text-transform:uppercase;letter-spacing:2px;font-size:10px;margin-bottom:12px}
+.reward-detail{text-align:center;color:#c5c9c0;font-size:12px;margin-bottom:15px}
+.reward-common .reward-art{border-color:#a8b0ad}.reward-uncommon .reward-art{border-color:#75c49a;box-shadow:inset 0 0 32px #1c744455}
+.reward-rare .reward-art{border-color:#69b9e8;box-shadow:inset 0 0 38px #206aa455}
+.reward-epic .reward-art{border-color:#c08aff;box-shadow:inset 0 0 42px #7536b855}
+.reward-legendary .reward-art{border-color:#f0b94f;box-shadow:inset 0 0 48px #b66b1855}
+.reward-common .reward-rarity{color:#c3cbc6}.reward-uncommon .reward-rarity{color:#80d7a7}.reward-rare .reward-rarity{color:#7ecaff}.reward-epic .reward-rarity{color:#d3a1ff}.reward-legendary .reward-rarity{color:#ffd06f}
 </style></head><body><div class="app">
 <header class="top"><div><div class="brand">EVERWORLD</div><div class="sub">KAPITOLA I · GRAFICKÁ VERZE</div></div><div class="stats"><span class="pill">🪙 <b id="gold">120</b></span><span class="pill">❤️ <b id="hp">100</b></span><span class="pill">⭐ Úr. <b id="level">1</b></span></div></header>
 <section id="view"></section><div class="foot">Prototyp hry · Postup se ukládá v tomto prohlížeči</div></div>
 <nav class="nav"><button onclick="show('world')">🗺️ Svět</button><button onclick="show('character')">🛡️ Postava</button><button onclick="show('inventory')">🎒 Inventář</button><button onclick="show('journal')">📜 Deník</button></nav><div id="modalroot"></div>
+<script src="three.min.js"></script>
 <script>
 const initial={gold:120,hp:100,maxHp:100,level:1,xp:0,room:'entrance',visited:['entrance'],history:[],items:[{id:1,name:'Rezavý meč',icon:'⚔️',type:'weapon',rarity:'common',qty:1,attack:8,desc:'Starý, ale stále použitelný meč.'},{id:2,name:'Železná ruda',icon:'🪨',type:'material',rarity:'common',qty:4},{id:3,name:'Lektvar zdraví',icon:'🧪',type:'potion',rarity:'uncommon',qty:2}],log:['Došel jsi ke vstupu do Starého podzemí.'],flags:{rat:false,ghost:false,chest:false,secret:false,vaultLoot:false,fungus:false,armory:false,altar:false,guardian:false},equipped:1,stats:{strength:5,agility:4,defense:3,intelligence:2,charisma:2}};
 let s;try{s=JSON.parse(localStorage.getItem('everworldSave'))||structuredClone(initial)}catch(e){s=structuredClone(initial)}
@@ -128,59 +155,134 @@ function world(v){
  v.innerHTML='<div class=\"game-scene dungeon-3d\"><canvas class=\"dungeon-canvas\" id=\"dungeon3d\" aria-label=\"Trojrozměrná scéna podzemí\"></canvas>'+exitHtml+objectHtml+hiddenHtml+'</div><div class="map-legend"><span><i class="legend-dot" style="background:#9fc6bb"></i> Průchod</span><span><i class="legend-dot"></i> Předmět / tajemství</span></div><p class="scene-description">'+r.desc+'</p><div class="roomlist">'+seen+'</div><div class="map-footer">'+(s.history.length?'<button class="ghost" onclick="back()">↩️ Vrátit se zpět</button>':'')+'<button class="ghost" onclick="show(\'journal\')">📜 Deník</button></div></div><div class="card"><h3>POSLEDNÍ UDÁLOSTI</h3>'+s.log.slice(0,3).map(x=>'<div class="small" style="padding:5px 0">• '+x+'</div>').join('')+'</div>';
 }
 
+
 function drawDungeon3D(){
- const c=document.getElementById('dungeon3d');if(!c)return;
- const w=c.clientWidth||600,h=c.clientHeight||400,dpr=Math.min(2,window.devicePixelRatio||1);
- c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
- const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
- const W=w,H=h,cx=W/2,cy=H*.47,f=Math.min(W,H)*.92,room=s.room;
- const pal={entrance:['#56665b','#777461','#202f30'],crossroads:['#536158','#706b59','#17282a'],rat_den:['#514d43','#5c5547','#1b211e'],crypt:['#526b70','#536b70','#102b35'],old_hall:['#77715d','#77684e','#292b27'],deep_tunnel:['#444e48','#554e43','#0b1518'],sealed_chamber:['#596d68','#6b6959','#102426'],forgotten_vault:['#76694e','#776647','#29202a'],fungal_grotto:['#4b6853','#645f4b','#14291f'],armory:['#56615b','#6d6c60','#1c2929'],altar:['#5c526b','#655c61','#20172c'],guardian_lair:['#515d60','#605c50','#101a20']}[room]||['#56665b','#777461','#202f30'];
- function P(v){return [cx+v[0]/v[2]*f,cy-v[1]/v[2]*f]}
- function face(a,color,stroke){const q=a.map(P);g.beginPath();g.moveTo(...q[0]);q.slice(1).forEach(v=>g.lineTo(...v));g.closePath();g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()}}
- function line(a,color,width=1){const q=a.map(P);g.beginPath();g.moveTo(...q[0]);q.slice(1).forEach(v=>g.lineTo(...v));g.strokeStyle=color;g.lineWidth=width;g.stroke()}
- g.fillStyle='#080f14';g.fillRect(0,0,W,H);
- const A=[-4,-2,2],B=[4,-2,2],C=[4,-2,13],D=[-4,-2,13],E=[-4,3,2],F=[4,3,2],G=[4,3,13],J=[-4,3,13];
- face([E,F,G,J],pal[0]);face([A,D,C,B],pal[1]);face([E,J,D,A],'#26332f');face([F,B,C,G],'#26332f');face([J,G,C,D],pal[2]);
- for(let z=3;z<13;z+=1.1)line([[-4,-2,z],[4,-2,z]],'#e0d1a02a');
- for(let x=-3.5;x<=3.5;x+=1.1)line([[x,-2,2],[x,-2,13]],'#171d1a99');
- for(let y=-1.7;y<3;y+=1.3)line([[-3.9,y,12.96],[3.9,y,12.96]],'#a2a08a30');
- for(let x=-3.2;x<=3.2;x+=1.05)line([[x,-2,12.9],[x,3,12.9]],'#a2a08a22');
- face([[-1.35,-2,12.82],[1.35,-2,12.82],[1.35,1.35,12.82],[-1.35,1.35,12.82]],'#03090d','#8a927d');
- face([[-.95,-2,12.76],[.95,-2,12.76],[.95,1.05,12.76],[-.95,1.05,12.76]],'#07171c','#3e5550');
- function pillar(x,z){face([[x-.28,-2,z],[x+.28,-2,z],[x+.28,2.4,z],[x-.28,2.4,z]],'#4d5a50','#17231f');face([[x-.28,2.4,z],[x+.28,2.4,z],[x+.28,2.4,z+.55],[x-.28,2.4,z+.55]],'#829080','#26342e');face([[x+.28,-2,z],[x+.28,-2,z+.55],[x+.28,2.4,z+.55],[x+.28,2.4,z]],'#303e38','#17231f')}
- pillar(-2.8,5.1);pillar(2.8,5.1);
- function torch(x,y,z){const q=P([x,y,z]),r=Math.max(7,Math.min(30,75/z)),gr=g.createRadialGradient(q[0],q[1],1,q[0],q[1],r*2.7);gr.addColorStop(0,'#ffd98a88');gr.addColorStop(1,'#ff9b2500');g.fillStyle=gr;g.beginPath();g.arc(...q,r*2.7,0,Math.PI*2);g.fill();g.fillStyle='#a77a45';g.fillRect(q[0]-r*.18,q[1],r*.36,r*1.5);g.fillStyle='#ffd27b';g.beginPath();g.ellipse(q[0],q[1]-r*.25,r*.35,r*.7,0,0,Math.PI*2);g.fill()}
- torch(-2.2,1.2,7);torch(2.2,1.2,7);
- function block(x,y,z,sx,sy,sz,color){face([[x-sx,y-sy,z],[x+sx,y-sy,z],[x+sx,y+sy,z],[x-sx,y+sy,z]],color,'#121b1a');face([[x-sx,y+sy,z],[x+sx,y+sy,z],[x+sx,y+sy,z+sz],[x-sx,y+sy,z+sz]],'#7a765f','#182321');face([[x+sx,y-sy,z],[x+sx,y+sy,z],[x+sx,y+sy,z+sz],[x+sx,y-sy,z+sz]],'#343e38','#182321')}
- if(room==='old_hall'||room==='forgotten_vault')block(0,-1.3,6,.85,.55,1.2,room==='old_hall'?'#875d32':'#92723c');
- if(room==='armory'){block(-1.6,-1.1,7,.55,.5,.7,'#64716b');block(1.6,-1.1,7,.55,.5,.7,'#64716b')}
- if(room==='crypt'){face([[-3,-1.95,4],[-1.7,-1.95,4],[-1.7,-1.95,6],[-3,-1.95,6]],'#24647799')}
- if(room==='fungal_grotto'||room==='altar'||room==='forgotten_vault'){const q=P([0,-.8,6]);g.save();g.shadowBlur=22;g.shadowColor=room==='fungal_grotto'?'#68ffad':'#c6a2ff';g.fillStyle=room==='fungal_grotto'?'#7ce7a8':'#d8bd79';g.beginPath();g.arc(q[0],q[1],12,0,Math.PI*2);g.fill();g.restore()}
- if(room==='guardian_lair'){block(0,-.4,8,.7,1.25,.5,'#66746e');const q=P([0,1,7]);g.fillStyle='#ffc77c';g.beginPath();g.arc(q[0]-8,q[1],4,0,Math.PI*2);g.arc(q[0]+8,q[1],4,0,Math.PI*2);g.fill()}
- const v=g.createRadialGradient(cx,cy*.85,Math.min(W,H)*.15,cx,cy,W*.72);v.addColorStop(0,'#00000000');v.addColorStop(1,'#020609bb');g.fillStyle=v;g.fillRect(0,0,W,H);
- g.fillStyle='#f0d7a5aa';g.font='10px system-ui';g.fillText('3D · '+(rooms[room]?.name||'Podzemí').toUpperCase(),12,H-12);
+ const host=document.querySelector('.game-scene');if(!host||!window.THREE)return;
+ const T=window.THREE,old=window.__ew3d;
+ let canvas=document.getElementById('dungeon3d');
+ if(!canvas){canvas=document.createElement('canvas');canvas.id='dungeon3d';canvas.className='dungeon-canvas';host.prepend(canvas)}
+ if(old&&old.renderer){old.renderer.setAnimationLoop(null);old.renderer.dispose()}
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ renderer.setSize(host.clientWidth||600,host.clientHeight||420,false);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ const scene=new T.Scene();scene.background=new T.Color('#11191c');scene.fog=new T.FogExp2('#11191c',.035);
+ const camera=new T.PerspectiveCamera(54,(host.clientWidth||600)/(host.clientHeight||420),.1,70);
+ camera.position.set(0,4.2,10.8);camera.lookAt(0,1.45,-2.0);
+ scene.add(new T.HemisphereLight('#b9c9d0','#29231b',1.45));
+ const moon=new T.DirectionalLight('#c2d5e0',1.35);moon.position.set(-5,9,5);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-10;moon.shadow.camera.right=10;moon.shadow.camera.top=10;moon.shadow.camera.bottom=-10;scene.add(moon);
+ const mats={
+ stone:new T.MeshStandardMaterial({color:'#77796e',roughness:.96}),
+ dark:new T.MeshStandardMaterial({color:'#343d39',roughness:1}),
+ floor:new T.MeshStandardMaterial({color:'#777365',roughness:.94}),
+ iron:new T.MeshStandardMaterial({color:'#444c4b',metalness:.72,roughness:.48}),
+ wood:new T.MeshStandardMaterial({color:'#68452a',roughness:.82}),
+ gold:new T.MeshStandardMaterial({color:'#c69b4c',metalness:.72,roughness:.28}),
+ crystal:new T.MeshStandardMaterial({color:'#69cbd1',metalness:.18,roughness:.18,emissive:'#145d69',emissiveIntensity:1.2}),
+ fungus:new T.MeshStandardMaterial({color:'#8fe9ae',roughness:.4,emissive:'#2b9b61',emissiveIntensity:1.5})
+ };
+ function mat(color,rough=.9,metal=0,emissive=null){return new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...(emissive?{emissive,emissiveIntensity:.75}:{})})}
+ function mesh(geo,material,x,y,z,cast=true){const o=new T.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
+ function box(x,y,z,sx,sy,sz,material){return mesh(new T.BoxGeometry(sx,sy,sz),material,x,y,z)}
+ function cylinder(x,y,z,rt,rb,h,material,seg=10){return mesh(new T.CylinderGeometry(rt,rb,h,seg),material,x,y,z)}
+ function sphere(x,y,z,r,material,seg=12){return mesh(new T.SphereGeometry(r,seg,Math.max(8,seg-2)),material,x,y,z)}
+ function stoneWall(z){box(0,4.1,z,12,.5,.5,mats.dark);for(let row=0;row<5;row++){const y=.7+row*1.35;for(let col=0;col<6;col++){const x=-5+col*2+(row%2)*.9;if(Math.abs(x)<1.75)continue;const b=box(x,y,z,1.82,1.23,.46,mat(row%2?'#74766b':'#626a62',.98));b.rotation.y=(Math.random()-.5)*.035}}}
+ function sideWall(x){box(x,3.8,0,.5,7.6,18,mats.dark);for(let row=0;row<5;row++)for(let col=0;col<7;col++){const z=-7+col*2.35+(row%2)*.8;box(x*.99,.8+row*1.35,z,.48,1.22,2.18,mat((row+col)%2?'#606961':'#77786b',.98))}}
+ // Massive masonry shell, irregular flagstones and a distant arched portal.
+ box(0,-.28,0,12,.55,19,mat('#343b36',.98));
+ for(let z=-8;z<9;z+=2.05)for(let x=-5.15;x<5.2;x+=2.05){const tile=box(x,-.015,z,1.98,.12,1.98,mat(Math.random()>.5?'#77766a':'#686b61',.96));tile.rotation.y=(Math.random()-.5)*.025}
+ stoneWall(-8.8);sideWall(-6);sideWall(6);
+ // Archway with carved stone jambs and a black passage beyond.
+ box(-1.65,1.55,-8.25,.42,3.1,.85,mats.stone);box(1.65,1.55,-8.25,.42,3.1,.85,mats.stone);
+ box(0,3.1,-8.25,3.55,.48,.85,mats.stone);box(0,1.45,-8.55,2.85,2.9,.12,mat('#03090c',1));
+ const arch=mesh(new T.TorusGeometry(1.55,.22,10,32,Math.PI),mats.stone,0,3.0,-8.22);arch.rotation.z=Math.PI;
+ for(let side of [-1,1]){box(side*1.86,1.55,-8.05,.18,3.05,.72,mats.iron);for(let y=.45;y<3;y+=.42)sphere(side*1.86,y,-7.65,.075,mats.gold,8)}
+ // Thick pillars, chipped capitals and iron sconces.
+ for(const x of [-4.7,4.7]){box(x,1.9,-1.7,.78,3.8,.82,mats.dark);box(x,3.9,-1.7,1.08,.32,1.1,mats.stone);box(x,0.12,-1.7,1.02,.24,1.02,mats.stone)}
+ const flameLights=[];
+ for(const x of [-4.45,4.45]){box(x,2.65,-3.3,.16,.68,.16,mats.iron);const flame=sphere(x,3.12,-3.3,.2,mat('#ffb34e',.25,0,'#ff7b18'));const light=new T.PointLight('#ffad55',5.5,10,2);light.position.set(x,3.15,-3.25);scene.add(light);flameLights.push({flame,light,base:Math.random()*6})}
+ // Dust motes in the torch beams.
+ const dustGeo=new T.BufferGeometry(),dust=new Float32Array(150*3);for(let i=0;i<150;i++){dust[i*3]=(Math.random()-.5)*10;dust[i*3+1]=Math.random()*4;dust[i*3+2]=-7+Math.random()*14}dustGeo.setAttribute('position',new T.BufferAttribute(dust,3));const dustCloud=new T.Points(dustGeo,new T.PointsMaterial({color:'#d9c99c',size:.025,transparent:true,opacity:.48}));scene.add(dustCloud);
+ const room=s.room;
+ // Distinct, fully 3D set dressing for every chamber.
+ if(room==='crypt'){
+  const water=mesh(new T.PlaneGeometry(10,8),new T.MeshPhysicalMaterial({color:'#1b7183',metalness:.28,roughness:.18,transparent:true,opacity:.72}),0,.08,-2);water.rotation.x=-Math.PI/2;
+  for(let x of [-3.6,3.6]){box(x,.55,-4.5,1.25,1.1,2.4,mats.dark);box(x,.62,-4.5,1.4,.18,2.55,mats.stone)}
+  for(let z of [-5,-2,1]){const ring=mesh(new T.TorusGeometry(.55,.025,6,36),mat('#91d9e2',.2,.3,'#216d7a'),0,.16,z);ring.rotation.x=Math.PI/2}
+ }else if(room==='fungal_grotto'){
+  for(let i=0;i<13;i++){const x=(Math.random()-.5)*9,z=-6+Math.random()*12,h=.35+Math.random()*.55;cylinder(x,h/2,z,.09,.13,h,mat('#d7d1b3',.8));const cap=sphere(x,h,z,.28+Math.random()*.16,mats.fungus);cap.scale.y=.48;const glow=new T.PointLight('#64e9a1',.8,2.4);glow.position.set(x,h+.1,z);scene.add(glow)}
+  for(let i=0;i<5;i++){const rock=sphere((Math.random()-.5)*9,.3,-6+Math.random()*12,.65,mat('#3d5143'));rock.scale.set(1,.55,1.1)}
+ }else if(room==='altar'){
+  cylinder(0,.35,-3.2,1.35,1.55,.65,mats.dark,8);cylinder(0,.76,-3.2,1.1,1.3,.22,mats.stone,8);box(0,1.55,-3.2,.38,1.55,.38,mats.gold);sphere(0,2.45,-3.2,.42,mats.crystal);
+  for(let i=0;i<3;i++){const ring=mesh(new T.TorusGeometry(1.9+i*.42,.035,8,80),mat('#a98be7',.25,.35,'#6846a9'),0,.14,-3.2);ring.rotation.x=Math.PI/2}
+ }else if(room==='guardian_lair'){
+  const body=sphere(0,2.05,-4.3,1.0,mat('#66716a'));body.scale.set(1.15,1.45,.75);
+  const head=sphere(0,3.45,-4.35,.62,mat('#777f72'));head.scale.set(1.05,1,.85);
+  for(const x of [-1.12,1.12]){const arm=box(x,1.95,-4.2,.62,1.85,.7,mat('#59655e'));arm.rotation.z=x<0?-.2:.2;const fist=sphere(x,1.0,-4.2,.48,mat('#66716a'))}
+  for(const x of [-.22,.22]){const eye=sphere(x,3.48,-3.78,.09,mat('#ffb95f',.2,0,'#ff5b1d'));const glow=new T.PointLight('#ff6d2e',1.4,2);glow.position.set(x,3.48,-3.7);scene.add(glow)}
+  for(let i=0;i<7;i++){const b=box((Math.random()-.5)*8,.3,-6+Math.random()*10,.7,.5,.8,mats.dark);b.rotation.y=Math.random()}
+ }else if(room==='old_hall'||room==='forgotten_vault'){
+  // Ornate treasure chest with iron bands and a warm inner glow.
+  box(0,.55,-3.5,1.9,1.0,1.15,mats.wood);box(0,1.12,-3.5,2.0,.35,1.2,mats.gold);
+  for(const x of [-.72,.72])box(x,.62,-2.9,.12,.95,.12,mats.iron);
+  box(0,.78,-2.87,.28,.35,.08,mats.gold);
+  if(room==='forgotten_vault'){for(let i=0;i<9;i++){const gem=mesh(new T.OctahedronGeometry(.18+Math.random()*.16),i%2?mats.crystal:mats.gold,(Math.random()-.5)*3,.45,-2.2-Math.random()*2);gem.rotation.set(Math.random(),Math.random(),Math.random())}}
+ }else if(room==='armory'){
+  for(const x of [-3.5,0,3.5]){box(x,1.7,-5,.18,3.1,.25,mats.wood);box(x,2.5,-5,1.25,.15,.3,mats.wood);const sword=mesh(new T.ConeGeometry(.12,1.7,4),mats.iron,x,2.05,-4.7);sword.rotation.z=Math.PI;box(x,1.2,-4.7,.65,.1,.16,mats.gold)}
+  for(const x of [-2,2]){const shield=mesh(new T.CylinderGeometry(.65,.65,.13,6),mats.iron,x,1.4,-3.5);shield.rotation.z=Math.PI/2;box(x,1.4,-3.4,.08,.8,.12,mats.gold)}
+ }else if(room==='rat_den'){
+  for(let i=0;i<5;i++){const x=(Math.random()-.5)*5,z=-4+Math.random()*7;const rat=sphere(x,.32,z,.32,mat('#66584b'));rat.scale.set(1.25,.7,.8);sphere(x+.2,.43,z-.16,.13,mat('#766456'));for(let e of [-.05,.1])sphere(x+.3+e,.48,z-.25,.035,mats.gold)}
+ }else if(room==='sealed_chamber'){
+  box(0,1.8,-5,3.4,3.5,.4,mats.dark);for(let y=.7;y<3.2;y+=.55)box(0,y,-4.72,2.85,.06,.06,mats.gold);
+  const gem=mesh(new T.OctahedronGeometry(.75),mats.crystal,0,2,-4.3);gem.rotation.y=Math.PI/4;
+ }else if(room==='deep_tunnel'){
+  for(let i=0;i<9;i++){const x=(Math.random()-.5)*9,z=-7+Math.random()*14;const rock=sphere(x,.35,z,.7,mat('#424b45'));rock.scale.set(1.5,.55,1.1)}
+ }else if(room==='crossroads'){
+  for(const x of [-3.2,3.2]){box(x,1.7,-4,.6,3.4,.6,mats.stone);box(x,3.45,-4,.9,.28,.9,mats.gold)}
+ }else{
+  // Entry chamber: worn stone benches and a broken statue.
+  for(const x of [-3.8,3.8]){box(x,.55,-3,1.3,.8,.8,mats.wood);box(x,1.0,-3,1.4,.15,.9,mats.stone)}
+ }
+ // Room-specific atmosphere, emissive accents and shadows.
+ const fill=new T.PointLight(room==='fungal_grotto'?'#65d99b':room==='crypt'?'#3e9aaf':room==='altar'?'#9874d8':'#d7c39a',room==='guardian_lair'?1.1:1.6,13);fill.position.set(0,3,-4);scene.add(fill);
+ const resize=()=>{const w=host.clientWidth||600,h=host.clientHeight||420;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+ if(window.__ew3d&&window.__ew3d.resize)window.removeEventListener('resize',window.__ew3d.resize);
+ window.addEventListener('resize',resize);
+ const state={renderer,scene,camera,flameLights,dustCloud,resize,room};
+ window.__ew3d=state;
+ renderer.setAnimationLoop((time)=>{const t=time*.001;flameLights.forEach(o=>{o.light.intensity=4.8+Math.sin(t*7+o.base)*.65;o.flame.scale.set(1,.85+Math.sin(t*9+o.base)*.12,1)});dustCloud.rotation.y=t*.012;renderer.render(scene,camera)});
 }
 
 function move(id){if(!rooms[id])return;if(!rooms[s.room])s.room='entrance';s.history.push(s.room);s.room=id;if(!s.visited.includes(id)){s.visited.push(id);s.xp+=5;log('Objevil jsi lokaci: '+rooms[id].name+'. Získáváš 5 zkušeností.');levelUp()}else log('Vrátil ses do lokace: '+rooms[id].name+'.');save();show('world')}function back(){if(s.history.length)s.room=s.history.pop();log('Vrátil ses do předchozí oblasti.');show('world')}
 function encounter(type){let e=type==='rat'?['Obří jeskynní krysa','Nízké až střední']:['Bludný duch','Střední až vysoké'];modal('<h2>'+e[0]+'</h2><div class="notice">Odhad nebezpečí: <b>'+e[1]+'</b></div><p>Přesné schopnosti protivníka zjistíš až po přijetí souboje.</p><div class="btns"><button class="primary" onclick="fight(\''+type+'\')">⚔️ Přijmout souboj</button><button onclick="evade(\''+type+'\')">🥷 Vyhnout se · 25 🪙</button></div>')}
 function evade(t){if(s.gold<25){modal('<h2>Nedostatek zlata</h2><p>Potřebuješ 25 zlatých.</p><button onclick="closeModal()">Zavřít</button>');return}s.gold-=25;s.flags[t]=true;log('Vyhnul ses nebezpečí za 25 zlatých.');closeModal();show('world')}
-function fight(t){let e=t==='rat'?{name:'Obří jeskynní krysa',hp:38,attack:9,def:2,xp:18,loot:{name:'Krysí kožešina',icon:'🟤',type:'material',rarity:'common'}}:{name:'Bludný duch',hp:62,attack:14,def:5,xp:30,loot:{name:'Éterický prach',icon:'✨',type:'material',rarity:'rare'}};let atk=7+s.stats.strength+(item('Rezavý meč')?.attack||0),def=s.stats.defense+2,lines=[],n=0;while(e.hp>0&&s.hp>0&&n++<12){let d=Math.max(2,atk-e.def+Math.floor(Math.random()*7)-2);e.hp-=d;lines.push('Zasáhl jsi za '+d+'.');if(e.hp>0){let h=Math.max(1,e.attack-def+Math.floor(Math.random()*5)-2);s.hp-=h;lines.push(e.name+' ti způsobil '+h+' poškození.')}}s.flags[t]=true;if(s.hp<=0){let lost=Math.ceil(s.xp*.15);s.xp-=lost;s.hp=Math.max(35,Math.floor(s.maxHp*.55));s.room='entrance';s.history=[];log('Souboj jsi prohrál. Ztratil jsi '+lost+' zkušeností.');modal('<h2>Porážka</h2><p>Vrátil ses ke vstupu. Vybavení zůstalo zachováno.</p><div class="notice">Ztráta '+lost+' zkušeností.</div><button onclick="closeModal();save();show(\'world\')">Pokračovat</button>')}else{s.xp+=e.xp;addItem({...e.loot,qty:1});log('Porazil jsi '+e.name+'. Získáváš '+e.xp+' zkušeností.');levelUp();modal('<h2>Vítězství!</h2><p>Porazil jsi '+e.name+'. Získáváš '+e.xp+' zkušeností a '+e.loot.name+'.</p><p class="small">'+lines.join('<br>')+'</p><button class="primary" onclick="closeModal();show(\'world\')">Pokračovat</button>')}save()}
-function chest(){s.flags.chest=true;let x=Math.random()<.5?{name:'Železná ruda',icon:'🪨',type:'material',rarity:'common',qty:3}:{name:'Modrý safír',icon:'💎',type:'material',rarity:'rare',qty:1};addItem(x);s.gold+=18;log('V truhle jsi našel '+x.qty+'× '+x.name+' a 18 zlatých.');show('world')}function secret(){s.flags.secret=true;s.xp+=15;addItem({name:'Runový úlomek',icon:'🔮',type:'material',rarity:'epic'});log('Rozluštil jsi runy a objevil tajný průchod.');levelUp();move('forgotten_vault')}function loot(){if(!item('Starodávný prsten'))addItem({name:'Starodávný prsten',icon:'💍',type:'accessory',rarity:'epic',attack:3});else s.gold+=40;log('Objevil jsi poklad zapomenuté síně.');show('world')}
-function searchHidden(){if(s.room==='crossroads'){s.flags.hiddenCrossroads=true;s.xp+=12;s.gold+=15;addItem({name:'Starý klíč',icon:'🗝️',type:'material',rarity:'uncommon',qty:1});log('Za uvolněným kamenem jsi našel skrytou schránku, starý klíč a 15 zlatých.')}else if(s.room==='deep_tunnel'){s.flags.hiddenTunnel=true;s.xp+=18;addItem({name:'Jantarový úlomek',icon:'🟠',type:'material',rarity:'rare',qty:1});log('Za uvolněným kamenem se skrývala malá dutina s jantarovým úlomkem.')}levelUp();save();show('world')}
+function fight(t){let e=t==='rat'?{name:'Obří jeskynní krysa',hp:38,attack:9,def:2,xp:18,loot:{name:'Krysí kožešina',icon:'🟤',type:'material',rarity:'common'}}:{name:'Bludný duch',hp:62,attack:14,def:5,xp:30,loot:{name:'Éterický prach',icon:'✨',type:'material',rarity:'rare'}};let atk=7+s.stats.strength+(item('Rezavý meč')?.attack||0),def=s.stats.defense+2,lines=[],n=0;while(e.hp>0&&s.hp>0&&n++<12){let d=Math.max(2,atk-e.def+Math.floor(Math.random()*7)-2);e.hp-=d;lines.push('Zasáhl jsi za '+d+'.');if(e.hp>0){let h=Math.max(1,e.attack-def+Math.floor(Math.random()*5)-2);s.hp-=h;lines.push(e.name+' ti způsobil '+h+' poškození.')}}s.flags[t]=true;if(s.hp<=0){let lost=Math.ceil(s.xp*.15);s.xp-=lost;s.hp=Math.max(35,Math.floor(s.maxHp*.55));s.room='entrance';s.history=[];log('Souboj jsi prohrál. Ztratil jsi '+lost+' zkušeností.');modal('<h2>Porážka</h2><p>Vrátil ses ke vstupu. Vybavení zůstalo zachováno.</p><div class="notice">Ztráta '+lost+' zkušeností.</div><button onclick="closeModal();save();show(\'world\')">Pokračovat</button>')}else{s.xp+=e.xp;addItem({...e.loot,qty:1});log('Porazil jsi '+e.name+'. Získáváš '+e.xp+' zkušeností.');levelUp();rewardPopup(e.loot,1,'Vítězství nad '+e.name+' · +'+e.xp+' zkušeností')}save()}
+function chest(){s.flags.chest=true;let x=Math.random()<.5?{name:'Železná ruda',icon:'🪨',type:'material',rarity:'common',qty:3}:{name:'Modrý safír',icon:'💎',type:'material',rarity:'rare',qty:1};addItem(x);s.gold+=18;log('V truhle jsi našel '+x.qty+'× '+x.name+' a 18 zlatých.');save();show('world');rewardPopup(x,x.qty,'+'+18+' zlatých · předmět uložen do inventáře')}function secret(){s.flags.secret=true;s.xp+=15;const x={name:'Runový úlomek',icon:'🔮',type:'material',rarity:'epic'};addItem(x);log('Rozluštil jsi runy a objevil tajný průchod.');levelUp();move('forgotten_vault');rewardPopup(x,1,'+15 zkušeností · tajný průchod odhalen')}function loot(){let x;if(!item('Starodávný prsten')){x={name:'Starodávný prsten',icon:'💍',type:'accessory',rarity:'epic',attack:3};addItem(x)}else{s.gold+=40;x={name:'Zlaté mince',icon:'🪙',type:'material',rarity:'rare',qty:10}}log('Objevil jsi poklad zapomenuté síně.');save();show('world');rewardPopup(x,x.qty||1,'Poklad zapomenuté síně')}
+function searchHidden(){let x;if(s.room==='crossroads'){s.flags.hiddenCrossroads=true;s.xp+=12;s.gold+=15;x={name:'Starý klíč',icon:'🗝️',type:'material',rarity:'uncommon',qty:1};addItem(x);log('Za uvolněným kamenem jsi našel skrytou schránku, starý klíč a 15 zlatých.')}else if(s.room==='deep_tunnel'){s.flags.hiddenTunnel=true;s.xp+=18;x={name:'Jantarový úlomek',icon:'🟠',type:'material',rarity:'rare',qty:1};addItem(x);log('Za uvolněným kamenem se skrývala malá dutina s jantarovým úlomkem.')}levelUp();save();show('world');rewardPopup(x,1,'Tajný nález · zkušenosti přičteny')}
 function levelUp(){if(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;s.maxHp+=8;s.hp=s.maxHp;s.stats.strength++;s.stats.defense++;log('Dosáhl jsi úrovně '+s.level+'. Zvýšily se tvoje vlastnosti.')}}function character(v){v.innerHTML=`<div class="card"><div class="row"><h2>Postava</h2><span class="pill">⭐ Úroveň ${s.level}</span></div><div class="row"><div style="font-size:60px">🧙</div><div style="flex:1"><b>Osamělý dobrodruh</b><div class="small">Zkušenosti: ${s.xp} / ${s.level*100}</div><div class="small">Životy: ${s.hp} / ${s.maxHp}</div></div></div><h3>VLASTNOSTI</h3>${Object.entries({Síla:s.stats.strength,Obratnost:s.stats.agility,Odolnost:s.stats.defense,Inteligence:s.stats.intelligence,Štěstí:2,Charisma:s.stats.charisma}).map(([k,n])=>'<div class="row small" style="padding:5px"><span>'+k+'</span><b>'+n+'</b></div>').join('')}<h3>VYBAVENÍ</h3><div class="item"><div class="ico">⚔️</div><div class="iteminfo"><b>${item('Rezavý meč')?.name||'Bez zbraně'}</b><span class="small">Útok +${item('Rezavý meč')?.attack||0}</span></div></div><button class="primary" style="width:100%" onclick="show('inventory')">Otevřít inventář</button></div>`}
 function inventory(v){v.innerHTML='<div class="card"><h2>Inventář</h2><p class="small">Materiály stejného druhu se automaticky slučují.</p>'+s.items.map(x=>'<div class="item"><div class="ico">'+x.icon+'</div><div class="iteminfo"><b>'+x.name+' '+(x.qty>1?'×'+x.qty:'')+'</b><span class="small">'+x.type+(x.attack?' · Útok +'+x.attack:'')+'</span></div><button onclick="itemAction('+x.id+')">⋯</button></div>').join('')+'</div><div class="card"><h3>VÝROBA A VYLEPŠENÍ</h3><p class="small">Vylepši meč pomocí 3 železných rud a 10 zlatých.</p><button class="primary" style="width:100%" onclick="upgrade()">⚒️ Vylepšit meč</button></div>'}
 function itemAction(id){let x=s.items.find(a=>a.id===id);if(!x)return;let b='';if(x.type==='potion')b+='<button onclick="potion('+id+')">Použít</button>';if(x.type==='weapon'||x.type==='accessory')b+='<button onclick="equip('+id+')">Nasadit</button>';if(x.type!=='material')b+='<button onclick="dismantle('+id+')">Rozebrat</button>';b+='<button onclick="sell('+id+')">Prodat za '+(x.type==='material'?4*x.qty:10)+' 🪙</button>';modal('<h2>'+x.name+'</h2><div class="btns">'+b+'</div>')}function sell(id){let x=s.items.find(a=>a.id===id);s.gold+=x.type==='material'?4*x.qty:10;s.items=s.items.filter(a=>a.id!==id);log('Prodal jsi '+x.name+'.');closeModal();show('inventory')}function dismantle(id){let x=s.items.find(a=>a.id===id);if(x.type==='material')return;addItem({name:'Železná ruda',icon:'🪨',type:'material',rarity:'common',qty:x.type==='weapon'?3:2});s.items=s.items.filter(a=>a.id!==id);log('Rozebral jsi '+x.name+'.');closeModal();show('inventory')}function equip(id){let x=s.items.find(a=>a.id===id);s.equipped=id;log('Nasadil jsi '+x.name+'.');closeModal();show('character')}function potion(id){let x=s.items.find(a=>a.id===id);s.hp=Math.min(s.maxHp,s.hp+35);x.qty--;if(!x.qty)s.items=s.items.filter(a=>a.id!==id);log('Použil jsi lektvar zdraví.');closeModal();show('inventory')}function upgrade(){let ore=item('Železná ruda'),sword=item('Rezavý meč');if(!ore||ore.qty<3||s.gold<10||!sword){modal('<h2>Chybí materiál</h2><p>Potřebuješ 3 železné rudy a 10 zlatých.</p><button onclick="closeModal()">Zavřít</button>');return}ore.qty-=3;s.gold-=10;sword.attack+=3;sword.name='Vylepšený železný meč';log('Vylepšil jsi meč. Útok +3.');save();show('inventory')}
 function journal(v){v.innerHTML='<div class="card"><h2>Deník dobrodruha</h2><h3>ÚKOLY</h3><div class="item"><div class="ico">📜</div><div class="iteminfo"><b>Prozkoumej Staré podzemí</b><span class="small">Objeveno '+s.visited.length+' místností.</span></div></div><h3>OBJEVENÉ LOKACE</h3>'+s.visited.map(id=>'<div class="item"><div class="ico">'+rooms[id].art+'</div><div class="iteminfo"><b>'+rooms[id].name+'</b></div></div>').join('')+'<h3>ZÁZNAMY</h3>'+s.log.map(x=>'<div class="small" style="padding:6px 0">• '+x+'</div>').join('')+'</div><div class="card"><h3>ULOŽENÁ HRA</h3><button onclick="exportSave()">⬇️ Zálohovat postup</button> <label class="small">Načíst zálohu <input type="file" accept="application/json" onchange="importSave(this)"></label> <button onclick="save();alert(&quot;Postup je uložen.&quot;)">💾 Uložit postup</button> <button class="ghost" onclick="if(confirm(\'Opravdu začít znovu?\')){localStorage.removeItem(\'everworldSave\');location.reload()}">Začít znovu</button></div>'}
+
+function rewardPopup(itemData,qty=1,detail='Předmět byl přidán do inventáře.'){
+ const list=Array.isArray(itemData)?itemData:[itemData];
+ const rarityName={common:'Obyčejná',uncommon:'Neobvyklá',rare:'Vzácná',epic:'Epická',legendary:'Legendární',mythic:'Mytická'};
+ const rarityClass={common:'common',uncommon:'uncommon',rare:'rare',epic:'epic',legendary:'legendary',mythic:'legendary'};
+ const cards=list.map(x=>'<div class="reward-card reward-'+(rarityClass[x.rarity]||'common')+'"><div class="reward-art"><div class="reward-icon">'+(x.icon||'✦')+'</div><div class="reward-count">×'+(x.qty||qty||1)+'</div></div><div class="reward-name">'+x.name+'</div><div class="reward-rarity">'+(rarityName[x.rarity]||'Obyčejná')+'</div></div>').join('');
+ modal('<div class="reward-head">✦  ZÍSKANÝ PŘEDMĚT  ✦</div>'+cards+'<div class="reward-detail">'+detail+'</div><button class="primary" style="width:100%" onclick="closeModal()">Pokračovat</button>');
+}
+
 function modal(h){document.getElementById('modalroot').innerHTML='<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">'+h+'</div></div>'}function closeModal(){document.getElementById('modalroot').innerHTML=''}
 function equippedWeapon(){return s.items.find(x=>x.id===s.equipped&&x.type==='weapon')||s.items.find(x=>x.type==='weapon')||null}
 function equip(id){let x=s.items.find(a=>a.id===id);if(!x)return;s.equipped=id;log('Nasadil jsi '+x.name+'.');closeModal();save();show('character')}
 function fight(t){let e=t==='rat'?{name:'Obří jeskynní krysa',hp:38,attack:9,def:2,xp:18,loot:{name:'Krysí kožešina',icon:'🟤',type:'material',rarity:'common'}}:{name:'Bludný duch',hp:62,attack:14,def:5,xp:30,loot:{name:'Éterický prach',icon:'✨',type:'material',rarity:'rare'}},w=equippedWeapon(),atk=7+s.stats.strength+(w?.attack||0),def=s.stats.defense+2,lines=[],n=0;while(e.hp>0&&s.hp>0&&n++<14){let d=Math.max(2,atk-e.def+Math.floor(Math.random()*7)-2);e.hp-=d;lines.push('Tvůj útok: '+d+'.');if(e.hp>0){let h=Math.max(1,e.attack-def+Math.floor(Math.random()*5)-2);s.hp-=h;lines.push('Přijaté poškození: '+h+'.')}}s.flags[t]=true;if(s.hp<=0){let lost=Math.ceil(s.xp*.15);s.xp=Math.max(0,s.xp-lost);s.hp=Math.max(35,Math.floor(s.maxHp*.55));s.room='entrance';s.history=[];log('Souboj jsi prohrál. Ztratil jsi '+lost+' zkušeností.');modal('<h2>Porážka</h2><p>Probral ses u vstupu. Vybavení ti zůstalo.</p><button onclick="closeModal();save();show(\'world\')">Pokračovat</button>')}else{s.xp+=e.xp;addItem({...e.loot,qty:1});log('Porazil jsi '+e.name+'. Získáváš '+e.xp+' zkušeností.');levelUp();modal('<h2>Vítězství!</h2><p>Porazil jsi '+e.name+'. Získáváš '+e.xp+' zkušeností a '+e.loot.name+'.</p><p class="small">'+lines.join('<br>')+'</p><button class="primary" onclick="closeModal();show(\'world\')">Pokračovat</button>')}save()}
 function loot(){if(s.flags.vaultLoot){modal('<h2>Poklad je vybrán</h2><p>V síni už nic dalšího nezůstalo.</p><button onclick="closeModal()">Zavřít</button>');return}s.flags.vaultLoot=true;if(!item('Starodávný prsten'))addItem({name:'Starodávný prsten',icon:'💍',type:'accessory',rarity:'epic',attack:3});else s.gold+=40;log('Prohledal jsi zapomenutou síň a získal vzácný poklad.');save();show('world')}
-function gatherFungus(){s.flags.fungus=true;addItem({name:'Světélkující houba',icon:'🍄',type:'material',rarity:'uncommon',qty:3});s.xp+=8;log('Nasbíral jsi 3 světélkující houby.');levelUp();show('world')}
-function searchArmory(){s.flags.armory=true;addItem({name:'Železná ruda',icon:'🪨',type:'material',rarity:'common',qty:4});addItem({name:'Starý štít',icon:'🛡️',type:'armor',rarity:'uncommon',qty:1,defense:2});log('Ve zbrojnici jsi našel železnou rudu a starý štít.');show('world')}
-function useAltar(){s.flags.altar=true;s.hp=s.maxHp;s.xp+=12;addItem({name:'Požehnaný popel',icon:'✨',type:'material',rarity:'rare'});log('Oltář obnovil tvé životy a udělil ti požehnání.');levelUp();save();show('world')}
+function gatherFungus(){s.flags.fungus=true;const x={name:'Světélkující houba',icon:'🍄',type:'material',rarity:'uncommon',qty:3};addItem(x);s.xp+=8;log('Nasbíral jsi 3 světélkující houby.');levelUp();save();show('world');rewardPopup(x,3,'+8 zkušeností · surovina přidána do inventáře')}
+function searchArmory(){s.flags.armory=true;const a={name:'Železná ruda',icon:'🪨',type:'material',rarity:'common',qty:4},b={name:'Starý štít',icon:'🛡️',type:'armor',rarity:'uncommon',qty:1,defense:2};addItem(a);addItem(b);log('Ve zbrojnici jsi našel železnou rudu a starý štít.');save();show('world');rewardPopup([a,b],1,'Nálezy ze zbrojnice')}
+function useAltar(){s.flags.altar=true;s.hp=s.maxHp;s.xp+=12;const x={name:'Požehnaný popel',icon:'✨',type:'material',rarity:'rare'};addItem(x);log('Oltář obnovil tvé životy a udělil ti požehnání.');levelUp();save();show('world');rewardPopup(x,1,'Životy plně obnoveny · +12 zkušeností')}
 function guardianEncounter(){modal('<h2>Kamenný strážce</h2><div class="notice">Odhad nebezpečí: <b>Velmi vysoké</b></div><p>Dávný obr chrání poklad. Doporučuje se plné zdraví a vylepšená zbraň.</p><button class="primary" onclick="guardianFight()">⚔️ Zaútočit</button> <button onclick="closeModal()">Ještě ne</button>')}
-function guardianFight(){let e={hp:100,attack:13,def:6},w=equippedWeapon(),atk=8+s.stats.strength+(w?.attack||0),def=s.stats.defense+2,n=0;while(e.hp>0&&s.hp>0&&n++<18){e.hp-=Math.max(2,atk-e.def+Math.floor(Math.random()*8)-2);if(e.hp>0)s.hp-=Math.max(2,e.attack-def+Math.floor(Math.random()*5)-2)}if(s.hp<=0){let lost=Math.ceil(s.xp*.15);s.xp=Math.max(0,s.xp-lost);s.hp=Math.max(35,Math.floor(s.maxHp*.55));s.room='entrance';s.history=[];log('Strážce tě porazil. Ztratil jsi '+lost+' zkušeností.');modal('<h2>Porážka</h2><p>Probral ses u vstupu. Strážce stále střeží síň.</p><button onclick="closeModal();save();show(\'world\')">Pokračovat</button>')}else{s.flags.guardian=true;s.xp+=90;s.gold+=120;addItem({name:'Čepel dávných králů',icon:'🗡️',type:'weapon',rarity:'legendary',attack:17,qty:1});levelUp();log('Porazil jsi kamenného strážce! Získáváš legendární čepel a 120 zlatých.');modal('<h2>Strážce padl!</h2><p>Získáváš 90 zkušeností, 120 zlatých a legendární čepel dávných králů.</p><button class="primary" onclick="closeModal();show(\'world\')">Pokračovat</button>')}save()}
+function guardianFight(){let e={hp:100,attack:13,def:6},w=equippedWeapon(),atk=8+s.stats.strength+(w?.attack||0),def=s.stats.defense+2,n=0;while(e.hp>0&&s.hp>0&&n++<18){e.hp-=Math.max(2,atk-e.def+Math.floor(Math.random()*8)-2);if(e.hp>0)s.hp-=Math.max(2,e.attack-def+Math.floor(Math.random()*5)-2)}if(s.hp<=0){let lost=Math.ceil(s.xp*.15);s.xp=Math.max(0,s.xp-lost);s.hp=Math.max(35,Math.floor(s.maxHp*.55));s.room='entrance';s.history=[];log('Strážce tě porazil. Ztratil jsi '+lost+' zkušeností.');modal('<h2>Porážka</h2><p>Probral ses u vstupu. Strážce stále střeží síň.</p><button onclick="closeModal();save();show(\'world\')">Pokračovat</button>')}else{s.flags.guardian=true;s.xp+=90;s.gold+=120;addItem({name:'Čepel dávných králů',icon:'🗡️',type:'weapon',rarity:'legendary',attack:17,qty:1});levelUp();log('Porazil jsi kamenného strážce! Získáváš legendární čepel a 120 zlatých.');rewardPopup({name:'Čepel dávných králů',icon:'🗡️',type:'weapon',rarity:'legendary',attack:17,qty:1},1,'Strážce padl · +90 zkušeností · +120 zlatých')}save()}
 function character(v){let w=equippedWeapon();v.innerHTML='<div class="card"><h2>Postava · Úroveň '+s.level+'</h2><div class="row"><div style="font-size:54px">🧙</div><div style="flex:1"><b>Osamělý dobrodruh</b><div class="small">Zkušenosti '+s.xp+' / '+s.level*100+'</div><div class="progress"><i style="width:'+Math.min(100,s.xp/(s.level*100)*100)+'%"></i></div><div class="small">Životy '+s.hp+' / '+s.maxHp+'</div><div class="progress"><i style="width:'+s.hp/s.maxHp*100+'%;background:#a75c5c"></i></div></div></div><h3>VLASTNOSTI</h3>'+Object.entries({Síla:s.stats.strength,Obratnost:s.stats.agility,Odolnost:s.stats.defense,Inteligence:s.stats.intelligence,Štěstí:2,Charisma:s.stats.charisma}).map(([k,n])=>'<div class="row small"><span>'+k+'</span><b>'+n+'</b></div>').join('')+'<h3>VYBAVENÍ</h3><div class="item"><div class="ico">⚔️</div><div class="iteminfo"><b>'+(w?.name||'Bez zbraně')+'</b><span class="small">Útok +'+(w?.attack||0)+'</span></div></div><button class="primary" onclick="show(\'inventory\')">Otevřít inventář</button></div>'}
 function exportSave(){let blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='everworld-save.json';a.click();URL.revokeObjectURL(url)}
 function importSave(input){let file=input.files&&input.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.room||!rooms[d.room]||!Array.isArray(d.items))throw Error();s=d;s.flags=Object.assign({},initial.flags,s.flags||{});save();show('world');modal('<h2>Postup obnoven</h2><button onclick="closeModal()">Pokračovat</button>')}catch(e){modal('<h2>Soubor nelze načíst</h2><p>Vyber platnou zálohu EVERWORLD.</p><button onclick="closeModal()">Zavřít</button>')}};r.readAsText(file)}
