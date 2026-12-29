@@ -1,11 +1,11 @@
 {
   "name": "Everworld",
   "short_name": "Everworld",
-  "description": "Fantasy RPG – Staré podzemí",
+  "description": "Fantasy RPG – průzkum světa Koruna padlých",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101923",
+  "background_color": "#0b141b",
   "theme_color": "#101923",
   "orientation": "portrait",
   "icons": [
