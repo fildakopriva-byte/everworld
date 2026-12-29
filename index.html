@@ -166,7 +166,7 @@ function drawDungeon3D(){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.setSize(host.clientWidth||600,host.clientHeight||420,false);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
- renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ if(T.SRGBColorSpace)renderer.outputColorSpace=T.SRGBColorSpace;else if(T.sRGBEncoding)renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  const scene=new T.Scene();scene.background=new T.Color('#11191c');scene.fog=new T.FogExp2('#11191c',.035);
  const camera=new T.PerspectiveCamera(54,(host.clientWidth||600)/(host.clientHeight||420),.1,70);
  camera.position.set(0,4.2,10.8);camera.lookAt(0,1.45,-2.0);
@@ -182,7 +182,12 @@ function drawDungeon3D(){
  crystal:new T.MeshStandardMaterial({color:'#69cbd1',metalness:.18,roughness:.18,emissive:'#145d69',emissiveIntensity:1.2}),
  fungus:new T.MeshStandardMaterial({color:'#8fe9ae',roughness:.4,emissive:'#2b9b61',emissiveIntensity:1.5})
  };
- function mat(color,rough=.9,metal=0,emissive=null){return new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...(emissive?{emissive,emissiveIntensity:.75}:{})})}
+ let stoneTexture=null;
+ function mat(color,rough=.9,metal=0,emissive=null){const m=new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...(emissive?{emissive,emissiveIntensity:.75}:{})});if(stoneTexture&&rough>.55){m.map=stoneTexture;m.bumpMap=stoneTexture;m.bumpScale=.045}return m}
+ function makeStoneTexture(base){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<3200;i++){const a=Math.random()*.13;x.fillStyle='rgba(15,18,16,'+a+')';const w=1+Math.random()*3;x.fillRect(Math.random()*256,Math.random()*256,w,w)}for(let i=0;i<24;i++){x.strokeStyle='rgba(22,25,22,.22)';x.lineWidth=1+Math.random()*2;x.beginPath();let px=Math.random()*256,py=Math.random()*256;x.moveTo(px,py);for(let k=0;k<4;k++){px+=(Math.random()-.5)*25;py+=(Math.random()-.5)*28;x.lineTo(px,py)}x.stroke()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,2);return t}
+ stoneTexture=makeStoneTexture('#aaa99a');
+ mats.stone.map=stoneTexture;mats.stone.bumpMap=stoneTexture;mats.stone.bumpScale=.045;mats.stone.needsUpdate=true;
+ mats.dark.map=stoneTexture;mats.dark.bumpMap=stoneTexture;mats.dark.bumpScale=.055;mats.dark.needsUpdate=true;
  function mesh(geo,material,x,y,z,cast=true){const o=new T.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
  function box(x,y,z,sx,sy,sz,material){return mesh(new T.BoxGeometry(sx,sy,sz),material,x,y,z)}
  function cylinder(x,y,z,rt,rb,h,material,seg=10){return mesh(new T.CylinderGeometry(rt,rb,h,seg),material,x,y,z)}
@@ -198,6 +203,10 @@ function drawDungeon3D(){
  box(0,3.1,-8.25,3.55,.48,.85,mats.stone);box(0,1.45,-8.55,2.85,2.9,.12,mat('#03090c',1));
  const arch=mesh(new T.TorusGeometry(1.55,.22,10,32,Math.PI),mats.stone,0,3.0,-8.22);arch.rotation.z=Math.PI;
  for(let side of [-1,1]){box(side*1.86,1.55,-8.05,.18,3.05,.72,mats.iron);for(let y=.45;y<3;y+=.42)sphere(side*1.86,y,-7.65,.075,mats.gold,8)}
+ // Side passages appear where the room has more than one unexplored route.
+ const exitCount=(rooms[room]?.exits||[]).length;
+ const sideDoors=exitCount>=3?[-3.45,3.45]:exitCount===2?[-3.35,3.35]:[];
+ for(const x of sideDoors){box(x,1.45,-8.38,1.05,2.9,.09,mat('#020608',1));box(x-1.08,1.5,-8.18,.18,3,.58,mats.stone);box(x+1.08,1.5,-8.18,.18,3,.58,mats.stone);const a=mesh(new T.TorusGeometry(.92,.16,8,24,Math.PI),mats.stone,x,2.75,-8.15);a.rotation.z=Math.PI;box(x,3.72,-8.15,2.25,.25,.58,mats.stone);}
  // Thick pillars, chipped capitals and iron sconces.
  for(const x of [-4.7,4.7]){box(x,1.9,-1.7,.78,3.8,.82,mats.dark);box(x,3.9,-1.7,1.08,.32,1.1,mats.stone);box(x,0.12,-1.7,1.02,.24,1.02,mats.stone)}
  const flameLights=[];
