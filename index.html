@@ -418,26 +418,64 @@ function drawDungeon3D(){
  function sphere(x,y,z,r,material,seg=12){return mesh(new T.SphereGeometry(r,seg,Math.max(8,seg-2)),material,x,y,z)}
  function stoneWall(z){box(0,4.1,z,12,.5,.5,mats.dark);for(let row=0;row<5;row++){const y=.7+row*1.35;for(let col=0;col<6;col++){const x=-5+col*2+(row%2)*.9;if(Math.abs(x)<1.75)continue;const b=box(x,y,z,1.82,1.23,.46,mat(row%2?'#74766b':'#626a62',.98));b.rotation.y=(Math.random()-.5)*.035}}}
  function sideWall(x){box(x,3.8,0,.5,7.6,18,mats.dark);for(let row=0;row<5;row++)for(let col=0;col<7;col++){const z=-7+col*2.35+(row%2)*.8;box(x*.99,.8+row*1.35,z,.48,1.22,2.18,mat((row+col)%2?'#606961':'#77786b',.98))}}
- // Massive masonry shell, irregular flagstones and a distant arched portal.
- box(0,-.28,0,12,.55,19,mat('#343b36',.98));
- for(let z=-8;z<9;z+=2.05)for(let x=-5.15;x<5.2;x+=2.05){const tile=box(x,-.015,z,1.98,.12,1.98,mat(Math.random()>.5?'#77766a':'#686b61',.96));tile.rotation.y=(Math.random()-.5)*.025}
- stoneWall(-8.8);sideWall(-6);sideWall(6);
- // Archway with carved stone jambs and a black passage beyond.
- box(-1.65,1.55,-8.25,.42,3.1,.85,mats.stone);box(1.65,1.55,-8.25,.42,3.1,.85,mats.stone);
- box(0,3.1,-8.25,3.55,.48,.85,mats.stone);box(0,1.45,-8.55,2.85,2.9,.12,mat('#03090c',1));
- const arch=mesh(new T.TorusGeometry(1.55,.22,10,32,Math.PI),mats.stone,0,3.0,-8.22);arch.rotation.z=Math.PI;
- for(let side of [-1,1]){box(side*1.86,1.55,-8.05,.18,3.05,.72,mats.iron);for(let y=.45;y<3;y+=.42)sphere(side*1.86,y,-7.65,.075,mats.gold,8)}
- // Side passages appear where the room has more than one unexplored route.
- const room=s.room;
- const exitCount=(rooms[room]?.exits||[]).length;
- const sideDoors=exitCount>=3?[-3.45,3.45]:exitCount===2?[-3.35,3.35]:[];
- if(exitCount===2)box(0,1.5,-8.0,2.9,3.0,.3,mats.stone);
- for(const x of sideDoors){box(x,1.45,-8.38,1.05,2.9,.09,mat('#020608',1));box(x-1.08,1.5,-8.18,.18,3,.58,mats.stone);box(x+1.08,1.5,-8.18,.18,3,.58,mats.stone);const a=mesh(new T.TorusGeometry(.92,.16,8,24,Math.PI),mats.stone,x,2.75,-8.15);a.rotation.z=Math.PI;box(x,3.72,-8.15,2.25,.25,.58,mats.stone);}
- // Repeated vaulted stone ribs give the chamber a true architectural ceiling.
- for(const z of [-7,-3,1,5]){const curve=new T.CatmullRomCurve3([new T.Vector3(-5.6,3.65,z),new T.Vector3(-4.8,4.9,z),new T.Vector3(-3.3,5.65,z),new T.Vector3(0,6.15,z),new T.Vector3(3.3,5.65,z),new T.Vector3(4.8,4.9,z),new T.Vector3(5.6,3.65,z)]);const rib=mesh(new T.TubeGeometry(curve,32,.17,8,false),mats.stone,0,0,0);rib.castShadow=true}
- for(const x of [-2.7,2.7]){cylinder(x,4.55,-.5,.035,.035,1.6,mats.iron,8);const link=mesh(new T.TorusGeometry(.09,.025,6,12),mats.iron,x,3.72,-.5);link.rotation.x=Math.PI/2}
- // Thick pillars, chipped capitals and iron sconces.
- for(const x of [-4.7,4.7]){box(x,1.9,-1.7,.78,3.8,.82,mats.dark);box(x,3.9,-1.7,1.08,.32,1.1,mats.stone);box(x,0.12,-1.7,1.02,.24,1.02,mats.stone)}
+ // Each major region has its own 3D architecture and terrain, not a reskinned copy of one chamber.
+ const forest=room==='fungal_grotto',mountain=room==='armory',swamp=room==='crypt',town=room==='crossroads',ruins=room==='old_hall';
+ const outdoors=forest||mountain||swamp||town||ruins;
+ if(!outdoors){
+  box(0,-.28,0,12,.55,19,mat('#343b36',.98));
+  for(let z=-8;z<9;z+=2.05)for(let x=-5.15;x<5.2;x+=2.05){const tile=box(x,-.015,z,1.98,.12,1.98,mat(Math.random()>.5?'#77766a':'#686b61',.96));tile.rotation.y=(Math.random()-.5)*.025}
+  stoneWall(-8.8);sideWall(-6);sideWall(6);
+  box(-1.65,1.55,-8.25,.42,3.1,.85,mats.stone);box(1.65,1.55,-8.25,.42,3.1,.85,mats.stone);
+  box(0,3.1,-8.25,3.55,.48,.85,mats.stone);box(0,1.45,-8.55,2.85,2.9,.12,mat('#03090c',1));
+  const arch=mesh(new T.TorusGeometry(1.55,.22,10,32,Math.PI),mats.stone,0,3.0,-8.22);arch.rotation.z=Math.PI;
+  for(let side of [-1,1]){box(side*1.86,1.55,-8.05,.18,3.05,.72,mats.iron);for(let y=.45;y<3;y+=.42)sphere(side*1.86,y,-7.65,.075,mats.gold,8)}
+  const exitCount=(rooms[room]?.exits||[]).length;
+  const sideDoors=exitCount>=3?[-3.45,3.45]:exitCount===2?[-3.35,3.35]:[];
+  if(exitCount===2)box(0,1.5,-8.0,2.9,3.0,.3,mats.stone);
+  for(const x of sideDoors){box(x,1.45,-8.38,1.05,2.9,.09,mat('#020608',1));box(x-1.08,1.5,-8.18,.18,3,.58,mats.stone);box(x+1.08,1.5,-8.18,.18,3,.58,mats.stone);const ar=mesh(new T.TorusGeometry(.92,.16,8,24,Math.PI),mats.stone,x,2.75,-8.15);ar.rotation.z=Math.PI;box(x,3.72,-8.15,2.25,.25,.58,mats.stone);}
+  for(const z of [-7,-3,1,5]){const curve=new T.CatmullRomCurve3([new T.Vector3(-5.6,3.65,z),new T.Vector3(-4.8,4.9,z),new T.Vector3(-3.3,5.65,z),new T.Vector3(0,6.15,z),new T.Vector3(3.3,5.65,z),new T.Vector3(4.8,4.9,z),new T.Vector3(5.6,3.65,z)]);const rib=mesh(new T.TubeGeometry(curve,32,.17,8,false),mats.stone,0,0,0);rib.castShadow=true}
+  for(const x of [-2.7,2.7]){cylinder(x,4.55,-.5,.035,.035,1.6,mats.iron,8);const link=mesh(new T.TorusGeometry(.09,.025,6,12),mats.iron,x,3.72,-.5);link.rotation.x=Math.PI/2}
+  for(const x of [-4.7,4.7]){box(x,1.9,-1.7,.78,3.8,.82,mats.dark);box(x,3.9,-1.7,1.08,.32,1.1,mats.stone);box(x,0.12,-1.7,1.02,.24,1.02,mats.stone)}
+ }else{
+  const soil=mat(forest?'#263f2d':mountain?'#4a5050':swamp?'#203c36':town?'#625b49':'#393b39',.99);
+  box(0,-.32,0,22,.55,24,soil);
+  if(forest){
+   const leaf=mat('#244d32',.98),leaf2=mat('#38643b',.98),bark=mat('#4b3828',.98);
+   for(const p of [[-5,-7,4.8],[-4,-3,4.2],[5,-7,5],[5,-1,4.4],[-5,3,4.6],[5,5,4.8]]){
+    const [x,z,h]=p;cylinder(x,h/2,z,.24,.42,h,bark,7);
+    for(let k=0;k<4;k++){const crown=sphere(x+(Math.random()-.5)*.65,h*.66+k*.48,z+(Math.random()-.5)*.55,1.05-k*.12,k%2?leaf:leaf2,10);crown.scale.set(1,.8,1)}
+   }
+   for(let i=0;i<16;i++){const x=(Math.random()-.5)*10,z=-7+Math.random()*13;const rock=sphere(x,.22,z,.35+Math.random()*.4,mat('#465448'));rock.scale.set(1,.55,1.2)}
+   const path=mat('#8c8668',1);for(let i=0;i<5;i++){const stone=mesh(new T.CylinderGeometry(.42,.52,.08,6),path,(Math.random()-.5)*1.5,.02,3-i*2);stone.rotation.x=-Math.PI/2}
+   for(let i=0;i<10;i++){const x=(Math.random()-.5)*9,z=-6+Math.random()*12;const stalk=cylinder(x,.28,z,.055,.08,.55,mat('#e2d9b7'),7);const cap=sphere(x,.58,z,.25,mats.fungus,10);cap.scale.y=.48;const glow=new T.PointLight('#69e9a1',.45,1.8);glow.position.set(x,.65,z);scene.add(glow)}
+  }else if(mountain){
+   const rock=mat('#68716f',.99),snow=mat('#d6dcd7',.88),darkrock=mat('#303b3c',1);
+   for(const p of [[-5,-7,6,4],[5,-6,7,5],[-4,1,4,3],[5,3,5,4]]){const [x,z,h,r]=p;const peak=mesh(new T.ConeGeometry(r,h,6),rock,x,h/2-.05,z);peak.rotation.y=.3;const cap=mesh(new T.ConeGeometry(r*.38,h*.3,6),snow,x,h*.84,z);cap.rotation.y=.3}
+   for(let i=0;i<20;i++){const x=(Math.random()-.5)*11,z=-8+Math.random()*16;const b=mesh(new T.DodecahedronGeometry(.35+Math.random()*.6,0),i%3?rock:darkrock,x,.15+Math.random()*.2,z);b.rotation.set(Math.random(),Math.random(),Math.random())}
+   const trail=mat('#a29a80',1);for(let i=0;i<6;i++){const step=box((Math.random()-.5)*1.6,.03,4-i*1.5,1.2,.09,.75,trail);step.rotation.y=(Math.random()-.5)*.2}
+   box(0,1.1,-6,2.8,2.2,.6,mats.dark);box(0,2.35,-6,3.5,.3,.9,mats.stone);for(const x of [-1,1])box(x,2.85,-6,.25,.9,.3,mats.stone);
+  }else if(swamp){
+   const waterMat=new T.MeshPhysicalMaterial({color:'#245c57',metalness:.22,roughness:.22,transparent:true,opacity:.83});
+   const water=mesh(new T.PlaneGeometry(22,22),waterMat,0,-.02,0);water.rotation.x=-Math.PI/2;
+   const dead=mat('#393b31',1),moss=mat('#496347',1);
+   for(const p of [[-5,-5,4],[5,-6,4.8],[-4,3,3.8],[5,5,4.5]]){const [x,z,h]=p;cylinder(x,h/2,z,.16,.28,h,dead,7);for(let j=0;j<3;j++){const branch=cylinder(x+(j-1)*.45,h*.78,z,.07,.12,1.7,dead,6);branch.rotation.z=(j-1)*.55-.25}}
+   for(let i=0;i<12;i++){const x=(Math.random()-.5)*10,z=-7+Math.random()*14;const stump=cylinder(x,.28,z,.18,.28,.55,dead,7);const tuft=sphere(x,.58,z,.55,moss);tuft.scale.set(1,.24,1.1)}
+   for(let i=0;i<8;i++){const x=(Math.random()-.5)*9,z=-6+Math.random()*12;const glow=new T.PointLight('#9fe9c2',.7,3);glow.position.set(x,1+Math.random()*1.8,z);scene.add(glow);sphere(x,glow.position.y,z,.09,mat('#a7f4cf',.2,0,'#52dba5'))}
+   for(const x of [-3.8,3.8]){box(x,.8,-5,1.6,1.6,.45,mats.dark);box(x,1.7,-5,1.9,.22,.7,mats.stone)}
+  }else if(town){
+   const plaster=mat('#a18c6c',.95),roof=mat('#51443a',.98),wood=mat('#5a3b28',.95);
+   for(const x of [-5,5]){box(x,1.65,-5,3.4,3.3,2.8,plaster);const r=mesh(new T.ConeGeometry(2.5,1.8,4),roof,x,4.15,-5);r.rotation.y=Math.PI/4;box(x,1.1,-3.55,.72,2.1,.12,wood);for(const y of [2.2,2.8])box(x+(x<0?-.8:.8),y,-3.48,.5,.5,.1,mats.gold)}
+   for(const x of [-3.2,3.2]){box(x,1.4,-1.5,.18,2.8,.18,wood);box(x,2.7,-1.5,.7,.15,.7,mats.gold)}
+   const cobble=mat('#92866e',.98);for(let z=-7;z<9;z+=1.35)for(let x=-4.5;x<5;x+=1.3){const p=mesh(new T.CylinderGeometry(.48,.5,.08,6),cobble,x,.02,z);p.rotation.y=Math.random()}
+   for(const x of [-2.6,2.6]){box(x,.95,1.2,1.7,.18,.7,wood);for(const dx of [-.65,.65])box(x+dx,.48,1.2,.12,.9,.12,wood);const canopy=mesh(new T.ConeGeometry(1.15,.85,4),mat(x<0?'#7c3d31':'#63734b'),x,1.85,1.2);canopy.rotation.y=Math.PI/4}
+  }else if(ruins){
+   const broken=mat('#65665d',.99),moss=mat('#435747',1);
+   box(-4,1.7,-5,.55,3.4,5,broken);box(-2.2,3.35,-5,4.1,.45,.6,broken);box(4,1.3,-5,.55,2.6,4,broken);box(2.2,2.6,-5,4.1,.4,.6,broken);
+   for(const x of [-4.4,4.4]){const tower=mesh(new T.CylinderGeometry(.85,1.05,4.2,8),broken,x,2,-7);const top=mesh(new T.ConeGeometry(1.15,1.4,8),mats.dark,x,4.7,-7);top.rotation.y=.2}
+   for(let i=0;i<18;i++){const x=(Math.random()-.5)*10,z=-7+Math.random()*13;const rubble=mesh(new T.DodecahedronGeometry(.25+Math.random()*.35,0),i%2?broken:moss,x,.16,z);rubble.rotation.set(Math.random(),Math.random(),Math.random())}
+   const path=mat('#817968',.99);for(let i=0;i<5;i++)box((Math.random()-.5)*1.4,.02,4-i*1.8,1.4,.08,.85,path);
+  }
+ }
  const flameLights=[];
  for(const x of [-4.45,4.45]){box(x,2.65,-3.3,.16,.68,.16,mats.iron);const flame=sphere(x,3.12,-3.3,.2,mat('#ffb34e',.25,0,'#ff7b18'));const light=new T.PointLight('#ffad55',5.5,10,2);light.position.set(x,3.15,-3.25);scene.add(light);flameLights.push({flame,light,base:Math.random()*6})}
  // Dust motes in the torch beams.
